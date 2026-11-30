@@ -1,21 +1,23 @@
 import { useState, useEffect } from 'react';
 import { Target, Eye, ShieldCheck, HeartHandshake, CalendarCheck } from 'lucide-react';
-import { getSiteSettings } from '../utils/storage';
+import { getSiteSettings, fetchSiteSettingsServer, safeUrl } from '../utils/storage';
 
 interface AboutProps {
   onNavigate: (page: string) => void;
 }
 
 export default function About({ onNavigate }: AboutProps) {
+  const initialSettings = getSiteSettings();
   const [aboutImageUrl, setAboutImageUrl] = useState(
-    'https://res.cloudinary.com/drghjqbak/image/upload/q_auto/f_auto/v1781913441/1781783831624_3_a1uctp.jpg'
+    safeUrl(initialSettings.aboutImageUrl, true) ||
+      'https://res.cloudinary.com/drghjqbak/image/upload/q_auto/f_auto/v1781913441/1781783831624_3_a1uctp.jpg'
   );
 
   useEffect(() => {
-    const settings = getSiteSettings();
-    if (settings && settings.aboutImageUrl) {
-      setAboutImageUrl(settings.aboutImageUrl);
-    }
+    fetchSiteSettingsServer().then((settings) => {
+      const safeAbout = safeUrl(settings.aboutImageUrl, true);
+      if (safeAbout) setAboutImageUrl(safeAbout);
+    });
   }, []);
 
   const values = [
@@ -50,9 +52,9 @@ export default function About({ onNavigate }: AboutProps) {
     },
     {
       year: '2022',
-      title: 'VXTGrid Services Established',
-      company: 'Founder & Principal',
-      desc: 'Launched VXTGrid Services to help businesses move beyond slow, generic templates toward bespoke React applications.',
+      title: 'Founded VXTGrid Services',
+      company: 'VXTGrid Services Founder',
+      desc: 'Established VXTGrid Services (registered with the Corporate Affairs Commission as VXTGrid and Services) to build fast, bespoke React web systems and digital commerce.',
     },
     {
       year: '2024',
@@ -91,7 +93,7 @@ export default function About({ onNavigate }: AboutProps) {
           <div className="w-full max-w-2xl h-[1px] bg-white/80 my-6" />
 
           <p className="text-white/95 text-xs sm:text-sm tracking-[0.16em] font-mono leading-relaxed max-w-2xl uppercase">
-            WEB DESIGNER, DIGITAL STRATEGIST, PRINCIPAL AT VXTGRID SERVICES, AND FOUNDER OF BUYFROMUDOCHUKWU.
+            WEB DESIGNER, DIGITAL STRATEGIST, VXTGRID SERVICES FOUNDER &amp; BUYFROMUDOCHUKWU OPERATOR.
           </p>
         </div>
       </section>
@@ -110,7 +112,7 @@ export default function About({ onNavigate }: AboutProps) {
 
               <div className="space-y-5 text-white/85 font-sans text-sm sm:text-base leading-relaxed">
                 <p>
-                  Udochukwu is a web designer, systems engineer, and Founder of VXTGrid Services focused on building fast, dependable web platforms for ambitious organizations across Nigeria and Africa.
+                  Udochukwu is a web designer, systems engineer, and the Founder of VXTGrid Services focused on building fast, dependable web platforms for ambitious organizations across Nigeria and Africa.
                 </p>
                 <p>
                   Rather than relying on heavy pre-made templates, his engineering approach emphasizes clean React and TypeScript architecture, mobile performance under everyday cellular data speeds, and clear user conversion journeys.
@@ -132,11 +134,11 @@ export default function About({ onNavigate }: AboutProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => onNavigate('portfolio')}
-                  id="about-cta-portfolio"
+                  onClick={() => onNavigate('buyfromudochukwu')}
+                  id="about-cta-marketplace"
                   className="border border-white/40 bg-white/10 hover:bg-white hover:text-slate-950 text-white px-6 py-3.5 font-mono font-semibold tracking-[0.18em] text-xs uppercase transition-colors cursor-pointer"
                 >
-                  View Portfolio
+                  Explore Buyfromudochukwu
                 </button>
               </div>
             </div>
@@ -153,11 +155,11 @@ export default function About({ onNavigate }: AboutProps) {
                 </div>
                 <div className="p-6 space-y-2">
                   <span className="text-[11px] font-mono text-white/75 tracking-[0.18em] uppercase block">
-                    Founder &amp; Digital Strategist
+                    VXTGrid Services Founder &amp; Strategist
                   </span>
                   <p className="text-xl font-sans font-semibold text-white">Udochukwu</p>
                   <p className="text-xs font-mono text-white/75 tracking-wider uppercase leading-relaxed">
-                    VXTGrid Services · Buyfromudochukwu · Nigeria &amp; Remote
+                    VXTGrid Services Founder · Buyfromudochukwu · Nigeria &amp; Remote
                   </p>
                 </div>
               </div>

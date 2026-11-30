@@ -18,15 +18,21 @@ interface ActiveSession {
   lastPing: number;
 }
 
-export default function AIConversionMonitor() {
+export default function AIConversionMonitor({ adminToken }: { adminToken: string | null }) {
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const fetchSessions = async () => {
+    if (!adminToken) {
+      setIsLoading(false);
+      return;
+    }
     setIsRefreshing(true);
     try {
-      const resp = await fetch('/api/tracker/sessions');
+      const resp = await fetch('/api/tracker/sessions', {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
       if (resp.ok) {
         const data = await resp.json();
         setSessions(data || []);
@@ -41,7 +47,7 @@ export default function AIConversionMonitor() {
 
   useEffect(() => {
     fetchSessions();
-  }, []);
+  }, [adminToken]);
 
   const insights = useMemo(() => {
     if (!sessions.length) return null;

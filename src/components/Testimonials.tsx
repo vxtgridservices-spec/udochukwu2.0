@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Quote, PenSquare, CircleX } from 'lucide-react';
-import { getClientReviews, saveClientReview } from '../utils/storage';
+import { fetchClientReviewsServer, submitClientReviewServer, safeUrl } from '../utils/storage';
 import { ClientReview } from '../types';
 
 interface TestimonialsProps {
@@ -10,7 +10,7 @@ interface TestimonialsProps {
 }
 
 export default function Testimonials({ onNavigate }: TestimonialsProps) {
-  const [reviews, setReviews] = useState<ClientReview[]>(() => getClientReviews());
+  const [reviews, setReviews] = useState<ClientReview[]>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const [name, setName] = useState('');
@@ -20,36 +20,51 @@ export default function Testimonials({ onNavigate }: TestimonialsProps) {
   const [comment, setComment] = useState('');
   const [projectUrl, setProjectUrl] = useState('');
   const [formNotice, setFormNotice] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    fetch('/api/reviews')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data && Array.isArray(data.reviews)) {
-          setReviews(data.reviews);
-          localStorage.setItem('vxt_client_reviews', JSON.stringify(data.reviews));
-        }
-      })
-      .catch(() => {});
+    fetchClientReviewsServer().then((list) => {
+      setReviews(list);
+    });
   }, []);
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !company.trim() || !comment.trim()) {
       setFormNotice('Please complete your name, organization, and review details.');
       return;
     }
 
-    const updated = saveClientReview({
+    const cleanProjectUrl = projectUrl.trim() ? safeUrl(projectUrl.trim(), false) : '';
+    if (
+      projectUrl.trim() &&
+      (!cleanProjectUrl ||
+        (!cleanProjectUrl.startsWith('http://') && !cleanProjectUrl.startsWith('https://')))
+    ) {
+      setFormNotice('Please enter a valid https:// website URL or leave it blank.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFormNotice('');
+    const result = await submitClientReviewServer({
       name: name.trim(),
       role: role.trim() || 'Client',
       company: company.trim(),
       rating,
       comment: comment.trim(),
-      projectUrl: projectUrl.trim() || undefined,
+      projectUrl: cleanProjectUrl || undefined,
     });
+    setIsSubmitting(false);
 
-    setReviews(updated);
+    if (!result.ok) {
+      setFormNotice(result.error || 'Unable to submit review right now.');
+      return;
+    }
+
+    if (result.reviews) {
+      setReviews(result.reviews);
+    }
     setName('');
     setRole('');
     setCompany('');
@@ -149,16 +164,22 @@ export default function Testimonials({ onNavigate }: TestimonialsProps) {
                     <p className="text-xs text-white/70 mt-1 font-sans">
                       {rev.role} — {rev.company}
                     </p>
-                    {rev.projectUrl && (
-                      <a
-                        href={rev.projectUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[11px] font-mono text-white underline underline-offset-4 mt-2 inline-block"
-                      >
-                        {rev.projectUrl}
-                      </a>
-                    )}
+                    {(() => {
+                      const validUrl = safeUrl(rev.projectUrl, false);
+                      if (!validUrl || (!validUrl.startsWith('http://') && !validUrl.startsWith('https://'))) {
+                        return null;
+                      }
+                      return (
+                        <a
+                          href={validUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] font-mono text-white underline underline-offset-4 mt-2 inline-block break-all"
+                        >
+                          {validUrl}
+                        </a>
+                      );
+                    })()}
                   </div>
                 </div>
               ))}
@@ -318,9 +339,10 @@ export default function Testimonials({ onNavigate }: TestimonialsProps) {
 
                 <button
                   type="submit"
-                  className="w-full border border-white bg-white text-slate-950 hover:bg-transparent hover:text-white font-mono text-xs font-semibold uppercase tracking-[0.18em] py-3.5 cursor-pointer transition-colors"
+                  disabled={isSubmitting}
+                  className="w-full border border-white bg-white text-slate-950 hover:bg-transparent hover:text-white font-mono text-xs font-semibold uppercase tracking-[0.18em] py-3.5 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Publish Review
+                  {isSubmitting ? 'Publishing...' : 'Publish Review'}
                 </button>
               </form>
             </motion.div>

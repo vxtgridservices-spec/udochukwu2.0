@@ -1,35 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PageView } from '../types';
-import { GENERATED_ASSETS } from '../utils/generatedAssets';
+import {
+  PromoAdConfig,
+  getPromoAdConfig,
+  syncPromoAdConfigFromServer,
+} from '../utils/storage';
 
 interface ItelFlashSaleBannerAdProps {
   activePage: PageView;
   onNavigate: (page: PageView) => void;
 }
-
-const AD_SCENES = [
-  {
-    id: 'deal',
-    badge: '₦146,000 Off · 21% Sponsored Flash Sale',
-    line: 'Keep TV, Fan, Laptop & Freezer ON in Silence — ₦550,000',
-  },
-  {
-    id: 'bundle',
-    badge: '300W Solar Panel + 20m Cable Included',
-    line: 'Complete 3-in-1 Box Ready to Mount From Roof to Room.',
-  },
-  {
-    id: 'enugu',
-    badge: 'Enugu Cities · ₦0 Delivery Fee',
-    line: 'Test Live With Your Appliances at Your Gate Before Paying.',
-  },
-  {
-    id: 'warranty',
-    badge: '6,000+ Cycles · 2-Year Warranty',
-    line: 'Zero Fuel Queues, Zero Noise — Official Replacement Cover.',
-  },
-];
 
 function MinimizeMark() {
   return (
@@ -56,6 +37,7 @@ export default function ItelFlashSaleBannerAd({
   activePage,
   onNavigate,
 }: ItelFlashSaleBannerAdProps) {
+  const [adConfig, setAdConfig] = useState<PromoAdConfig>(() => getPromoAdConfig());
   const [isExpanded, setIsExpanded] = useState<boolean>(() => {
     return sessionStorage.getItem('vxt_itel_ad_minimized') !== 'true';
   });
@@ -63,11 +45,28 @@ export default function ItelFlashSaleBannerAd({
   const [countdownSecs, setCountdownSecs] = useState(4 * 3600 + 38 * 60 + 22);
 
   useEffect(() => {
+    syncPromoAdConfigFromServer().then((synced) => setAdConfig(synced));
+    const handleConfigUpdate = (e: Event) => {
+      const updated = (e as CustomEvent<PromoAdConfig>).detail;
+      if (updated) {
+        setAdConfig(updated);
+      } else {
+        setAdConfig(getPromoAdConfig());
+      }
+    };
+    window.addEventListener('vxt-ad-config-updated', handleConfigUpdate);
+    return () => window.removeEventListener('vxt-ad-config-updated', handleConfigUpdate);
+  }, []);
+
+  const highlights = adConfig.highlights.length > 0 ? adConfig.highlights : [];
+
+  useEffect(() => {
+    if (highlights.length === 0) return;
     const timer = setInterval(() => {
-      setSceneIdx((prev) => (prev + 1) % AD_SCENES.length);
+      setSceneIdx((prev) => (prev + 1) % highlights.length);
     }, 3600);
     return () => clearInterval(timer);
-  }, []);
+  }, [highlights.length]);
 
   useEffect(() => {
     const clock = setInterval(() => {
@@ -76,8 +75,14 @@ export default function ItelFlashSaleBannerAd({
     return () => clearInterval(clock);
   }, []);
 
-  // Keep Admin Dashboard workspace clean
-  if (activePage === 'dashboard') return null;
+  // Keep Admin Console clean and respect Admin enable/disable toggle
+  if (activePage === 'admin' || !adConfig.enabled) return null;
+
+  const currentScene = highlights[sceneIdx % Math.max(1, highlights.length)] || {
+    id: 'default',
+    badge: adConfig.badgeLabel,
+    line: adConfig.headline,
+  };
 
   const toggleMinimize = (nextExpanded: boolean) => {
     setIsExpanded(nextExpanded);
@@ -86,10 +91,15 @@ export default function ItelFlashSaleBannerAd({
 
   const triggerAction = (mode: 'view' | 'claim') => {
     sessionStorage.setItem('vxt_itel_pending_action', mode);
+    sessionStorage.setItem('vxt_itel_pending_product', adConfig.targetProductId);
     if (activePage !== 'buyfromudochukwu') {
       onNavigate('buyfromudochukwu');
     } else {
-      window.dispatchEvent(new CustomEvent('vxt-itel-action', { detail: { mode } }));
+      window.dispatchEvent(
+        new CustomEvent('vxt-itel-action', {
+          detail: { mode, productId: adConfig.targetProductId },
+        })
+      );
     }
     toggleMinimize(false);
   };
@@ -106,7 +116,7 @@ export default function ItelFlashSaleBannerAd({
       {isExpanded ? (
         <motion.aside
           key="itel-ad-expanded"
-          aria-label="itel Sponsored Flash Sale Flyer"
+          aria-label="Promotional Campaign Flyer"
           initial={{ opacity: 0, y: 20, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.96 }}
@@ -121,15 +131,17 @@ export default function ItelFlashSaleBannerAd({
               className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-amber-300/20 to-transparent pointer-events-none"
             />
             <div className="flex items-center gap-2 min-w-0 relative z-10">
-              <motion.span
-                animate={{ opacity: [1, 0.7, 1] }}
-                transition={{ repeat: Infinity, duration: 1.6 }}
-                className="bg-amber-400 text-slate-950 px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider shrink-0"
-              >
-                21% OFF
-              </motion.span>
+              {adConfig.badgeLabel && (
+                <motion.span
+                  animate={{ opacity: [1, 0.7, 1] }}
+                  transition={{ repeat: Infinity, duration: 1.6 }}
+                  className="bg-amber-400 text-slate-950 px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider shrink-0"
+                >
+                  {adConfig.badgeLabel}
+                </motion.span>
+              )}
               <span className="text-[10px] font-mono text-amber-300 truncate tabular-nums">
-                itel Flash · {formatCountdown(countdownSecs)}
+                {adConfig.tickerLabel} · {formatCountdown(countdownSecs)}
               </span>
             </div>
 
@@ -150,8 +162,8 @@ export default function ItelFlashSaleBannerAd({
             className="relative aspect-[16/10] bg-[#0e111a] overflow-hidden cursor-pointer group"
           >
             <motion.img
-              src={GENERATED_ASSETS.itelEnuguFlyer}
-              alt="itel Power Tank 500W ESS + 300W Solar Panel + 20m Cable"
+              src={adConfig.flyerImage}
+              alt={adConfig.headline}
               animate={{ scale: [1, 1.07, 1] }}
               transition={{ repeat: Infinity, duration: 10, ease: 'easeInOut' }}
               className="w-full h-full object-cover object-center"
@@ -168,19 +180,21 @@ export default function ItelFlashSaleBannerAd({
             <div className="absolute bottom-2 left-3 right-3 flex items-end justify-between gap-2">
               <div className="min-w-0">
                 <span className="text-[9px] font-mono text-amber-300 uppercase tracking-wider block truncate">
-                  itel Energy × Buyfromudochukwu
+                  {adConfig.brandLine}
                 </span>
                 <p className="text-xs font-sans font-semibold text-white truncate">
-                  500W ESS + 300W Panel + 20m Cable
+                  {adConfig.headline}
                 </p>
               </div>
               <div className="text-right shrink-0">
                 <span className="text-sm font-sans font-bold text-white block leading-none tabular-nums">
-                  ₦550,000
+                  {adConfig.priceDisplay}
                 </span>
-                <span className="text-[9px] font-mono text-slate-400 line-through tabular-nums">
-                  ₦696,000
-                </span>
+                {adConfig.comparePriceDisplay && (
+                  <span className="text-[9px] font-mono text-slate-400 line-through tabular-nums">
+                    {adConfig.comparePriceDisplay}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -189,7 +203,7 @@ export default function ItelFlashSaleBannerAd({
           <div className="p-3 space-y-2.5 bg-[#141824]">
             <AnimatePresence mode="wait">
               <motion.div
-                key={AD_SCENES[sceneIdx].id}
+                key={currentScene.id}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
@@ -197,25 +211,27 @@ export default function ItelFlashSaleBannerAd({
                 className="text-[11px] font-sans text-slate-200 leading-snug"
               >
                 <span className="text-emerald-300 font-mono text-[10px] uppercase block mb-0.5 truncate">
-                  {AD_SCENES[sceneIdx].badge}
+                  {currentScene.badge}
                 </span>
-                <span className="line-clamp-2">{AD_SCENES[sceneIdx].line}</span>
+                <span className="line-clamp-2">{currentScene.line}</span>
               </motion.div>
             </AnimatePresence>
 
-            <div className="flex items-center gap-1">
-              {AD_SCENES.map((sc, idx) => (
-                <button
-                  key={sc.id}
-                  type="button"
-                  onClick={() => setSceneIdx(idx)}
-                  className={`h-0.5 transition-all cursor-pointer ${
-                    sceneIdx === idx ? 'flex-1 bg-amber-300' : 'w-4 bg-white/20'
-                  }`}
-                  aria-label={`Promo highlight ${idx + 1}`}
-                />
-              ))}
-            </div>
+            {highlights.length > 1 && (
+              <div className="flex items-center gap-1">
+                {highlights.map((sc, idx) => (
+                  <button
+                    key={sc.id || idx}
+                    type="button"
+                    onClick={() => setSceneIdx(idx)}
+                    className={`h-0.5 transition-all cursor-pointer ${
+                      sceneIdx === idx ? 'flex-1 bg-amber-300' : 'w-4 bg-white/20'
+                    }`}
+                    aria-label={`Promo highlight ${idx + 1}`}
+                  />
+                ))}
+              </div>
+            )}
 
             <div className="flex items-center gap-2 pt-0.5">
               <button
@@ -223,14 +239,14 @@ export default function ItelFlashSaleBannerAd({
                 onClick={() => triggerAction('claim')}
                 className="flex-1 bg-white text-slate-950 hover:bg-slate-200 py-2 px-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
               >
-                Claim ₦550k COD
+                {adConfig.primaryCtaLabel}
               </button>
               <button
                 type="button"
                 onClick={() => triggerAction('view')}
                 className="border border-white/25 hover:border-white text-white py-2 px-2.5 font-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
               >
-                View Item
+                {adConfig.secondaryCtaLabel}
               </button>
             </div>
           </div>
@@ -246,19 +262,19 @@ export default function ItelFlashSaleBannerAd({
           className="fixed bottom-3 left-3 sm:bottom-6 sm:left-6 z-40 max-w-[calc(100vw-5.75rem)] bg-[#141824]/95 backdrop-blur-md border border-white/25 hover:border-white/50 shadow-2xl px-2.5 py-2 flex items-center gap-2.5 cursor-pointer transition-colors"
         >
           <img
-            src={GENERATED_ASSETS.itelPowerTankSetup}
-            alt="itel Power Tank"
+            src={adConfig.flyerImage}
+            alt={adConfig.minimizedTitle}
             className="w-8 h-7 object-cover bg-[#0e111a] shrink-0"
           />
           <div className="min-w-0 text-left">
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
               <span className="text-[10px] font-mono text-amber-300 font-semibold uppercase tracking-wider truncate">
-                21% OFF · itel 500W + Solar
+                {adConfig.minimizedTitle}
               </span>
             </div>
             <span className="text-[10px] font-mono text-slate-300 block truncate">
-              ₦550,000 · Enugu Free COD
+              {adConfig.minimizedSubtitle}
             </span>
           </div>
           <span className="text-slate-300 pl-1 shrink-0">

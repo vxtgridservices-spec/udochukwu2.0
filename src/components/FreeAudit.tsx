@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { saveAudit } from '../utils/storage';
+import { submitAuditServer, safeUrl } from '../utils/storage';
 import { trackAction } from '../utils/tracker';
 import { Radar, BadgeCheck, AlertOctagon, Gauge } from 'lucide-react';
 import { AuditSubmission } from '../types';
@@ -27,7 +27,7 @@ export default function FreeAudit({ onNavigate }: FreeAuditProps) {
     'Validating website URL and domain protocol...',
     'Logging technical scope & sector classification...',
     'Queuing manual Core Web Vitals & mobile speed review...',
-    'Registering audit ticket in VXTGrid operations queue...',
+    'Registering audit ticket in Udochukwu operations queue...',
   ];
 
   const handleAuditSubmit = (e: React.FormEvent) => {
@@ -37,26 +37,38 @@ export default function FreeAudit({ onNavigate }: FreeAuditProps) {
       return;
     }
 
+    const validatedSite = safeUrl(website.trim(), false);
+    if (!validatedSite || (!validatedSite.startsWith('http://') && !validatedSite.startsWith('https://'))) {
+      setValidationError('Please enter a valid http:// or https:// website address.');
+      return;
+    }
+
     setValidationError('');
     setIsSubmitting(true);
     setSubmissionStep(0);
-    trackAction(`Submitted Technical Audit Request for "${businessName}" (${website})`);
+    trackAction(`Submitted Technical Audit Request for "${businessName}" (${validatedSite})`);
 
     const interval = setInterval(() => {
       setSubmissionStep((prev) => {
         if (prev >= steps.length - 1) {
           clearInterval(interval);
-          const result = saveAudit({
-            businessName: businessName.trim(),
-            website: website.trim(),
-            phone: phone.trim(),
-            email: email.trim(),
-            industry,
-            challenges: challenges.trim(),
-          });
-          setSubmittedRecord(result);
-          setIsSubmitting(false);
-          setIsSubmitted(true);
+          void (async () => {
+            const res = await submitAuditServer({
+              businessName: businessName.trim(),
+              website: validatedSite,
+              phone: phone.trim(),
+              email: email.trim(),
+              industry,
+              challenges: challenges.trim(),
+            });
+            setIsSubmitting(false);
+            if (!res.ok || !res.audit) {
+              setValidationError(res.error || 'Unable to log audit request. Please try again.');
+              return;
+            }
+            setSubmittedRecord(res.audit);
+            setIsSubmitted(true);
+          })();
           return prev;
         }
         return prev + 1;
@@ -328,7 +340,7 @@ export default function FreeAudit({ onNavigate }: FreeAuditProps) {
                         Want to Discuss Immediate Fixes
                       </h4>
                       <p className="text-white/85 font-mono text-xs uppercase tracking-wider leading-relaxed">
-                        Book a direct consultation slot to walk through your current site architecture.
+                        Send a direct inquiry to review and prioritize fixes for your site architecture.
                       </p>
                     </div>
 

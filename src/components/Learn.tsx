@@ -9,7 +9,7 @@ import {
   AtSign,
   Verified,
 } from 'lucide-react';
-import { saveNewsletterSubscriber } from '../utils/storage';
+import { subscribeNewsletterServer } from '../utils/storage';
 
 interface LearnProps {
   onNavigate: (page: string) => void;
@@ -19,22 +19,27 @@ interface LearnProps {
 export default function Learn({ onNavigate, isHome }: LearnProps) {
   const [subEmail, setSubEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isSubscribing, setIsSubscribing] = useState(false);
   const [errorText, setErrorText] = useState('');
 
-  const handleSubscribeNewsletter = (e: React.FormEvent) => {
+  const handleSubscribeNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subEmail || !subEmail.includes('@')) {
       setErrorText('Please enter a valid work email address.');
       return;
     }
 
-    const success = saveNewsletterSubscriber(subEmail);
-    if (success) {
+    setIsSubscribing(true);
+    setErrorText('');
+    const res = await subscribeNewsletterServer(subEmail);
+    setIsSubscribing(false);
+
+    if (res.ok) {
       setIsSubscribed(true);
       setErrorText('');
       setSubEmail('');
     } else {
-      setErrorText('Your email is already registered on the list.');
+      setErrorText(res.error || 'Unable to subscribe right now.');
     }
   };
 
@@ -230,9 +235,10 @@ export default function Learn({ onNavigate, isHome }: LearnProps) {
                     </div>
                     <button
                       type="submit"
-                      className="border border-white bg-white text-slate-950 hover:bg-transparent hover:text-white font-mono text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 transition-colors shrink-0 cursor-pointer"
+                      disabled={isSubscribing}
+                      className="border border-white bg-white text-slate-950 hover:bg-transparent hover:text-white font-mono text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 transition-colors shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      Subscribe
+                      {isSubscribing ? 'Saving...' : 'Subscribe'}
                     </button>
                   </div>
                   {errorText && <p className="text-rose-200 text-xs font-mono">{errorText}</p>}

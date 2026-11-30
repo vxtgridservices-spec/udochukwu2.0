@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { PRELOADED_RESOURCES, saveNewsletterSubscriber } from '../utils/storage';
+import { PRELOADED_RESOURCES, subscribeNewsletterServer } from '../utils/storage';
 import { Download, Mail, CheckCircle2 } from 'lucide-react';
 import { ResourceItem } from '../types';
 import { jsPDF } from 'jspdf';
@@ -9,6 +9,7 @@ export default function Resources() {
   const [resources, setResources] = useState<ResourceItem[]>(() => PRELOADED_RESOURCES);
   const [subEmail, setSubEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isSubscribing, setIsSubscribing] = useState(false);
   const [errorText, setErrorText] = useState('');
 
   const handleDownload = (resId: string, title: string) => {
@@ -26,7 +27,7 @@ export default function Resources() {
       pDoc.setTextColor(255, 255, 255);
       pDoc.setFont('Helvetica', 'bold');
       pDoc.setFontSize(10);
-      pDoc.text('VXTGRID SERVICES RESOURCE GUIDE | BY UDOCHUKWU', 20, 14);
+      pDoc.text('UDOCHUKWU RESOURCE GUIDE', 20, 14);
       pDoc.setFillColor(59, 130, 246);
       pDoc.rect(0, 24, 210, 1.5, 'F');
     };
@@ -89,7 +90,7 @@ export default function Resources() {
     doc.setTextColor(255, 255, 255);
     doc.setFont('Helvetica', 'bold');
     doc.setFontSize(13);
-    doc.text('VXTGRID SERVICES | PREPARED BY UDOCHUKWU', 20, 19);
+    doc.text('UDOCHUKWU | DIGITAL SYSTEMS & COMMERCE', 20, 19);
 
     doc.setFont('Helvetica', 'normal');
     doc.setFontSize(9);
@@ -186,23 +187,27 @@ export default function Resources() {
       );
     }
 
-    doc.save(`VXTGrid_${title.replace(/\s+/g, '_')}.pdf`);
+    doc.save(`Udochukwu_${title.replace(/\s+/g, '_')}.pdf`);
   };
 
-  const handleSubscribeNewsletter = (e: React.FormEvent) => {
+  const handleSubscribeNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subEmail || !subEmail.includes('@')) {
       setErrorText('Please enter a valid work email address.');
       return;
     }
 
-    const success = saveNewsletterSubscriber(subEmail);
-    if (success) {
+    setIsSubscribing(true);
+    setErrorText('');
+    const res = await subscribeNewsletterServer(subEmail);
+    setIsSubscribing(false);
+
+    if (res.ok) {
       setIsSubscribed(true);
       setErrorText('');
       setSubEmail('');
     } else {
-      setErrorText('This email address is already subscribed.');
+      setErrorText(res.error || 'Unable to subscribe with that email right now.');
     }
   };
 
@@ -273,7 +278,7 @@ export default function Resources() {
           <div className="md:col-span-7 space-y-3">
             <span className="text-xs font-mono text-white/85 uppercase tracking-[0.18em] inline-flex items-center gap-2">
               <Mail className="w-4 h-4" />
-              <span>VXTGrid Dispatch</span>
+              <span>Udochukwu Dispatch</span>
             </span>
             <h2 className="text-2xl sm:text-3xl font-sans font-semibold text-white tracking-tight">
               Receive engineering notes and product updates.
@@ -304,9 +309,10 @@ export default function Resources() {
                   <button
                     type="submit"
                     id="newsletter-subscribe-submit"
-                    className="w-full border border-white bg-white text-slate-950 hover:bg-transparent hover:text-white text-xs font-mono font-semibold uppercase tracking-[0.18em] py-3.5 px-6 transition-colors cursor-pointer"
+                    disabled={isSubscribing}
+                    className="w-full border border-white bg-white text-slate-950 hover:bg-transparent hover:text-white text-xs font-mono font-semibold uppercase tracking-[0.18em] py-3.5 px-6 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Subscribe
+                    {isSubscribing ? 'Subscribing...' : 'Subscribe'}
                   </button>
 
                   {errorText && (

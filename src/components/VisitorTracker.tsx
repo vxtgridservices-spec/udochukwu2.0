@@ -61,7 +61,7 @@ interface ActiveSession {
   system?: SystemDetails;
 }
 
-export default function VisitorTracker() {
+export default function VisitorTracker({ adminToken }: { adminToken: string | null }) {
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -163,8 +163,14 @@ export default function VisitorTracker() {
   }, [sessions, soundEnabled, isLoading]);
 
   const fetchSessionsDirect = async () => {
+    if (!adminToken) {
+      setIsLoading(false);
+      return;
+    }
     try {
-      const res = await fetch('/api/tracker/sessions');
+      const res = await fetch('/api/tracker/sessions', {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
       if (res.ok) {
         const data = await res.json();
         setSessions(data || []);
@@ -178,42 +184,62 @@ export default function VisitorTracker() {
   };
 
   useEffect(() => {
-    let sse: EventSource | null = null;
-    let pollInterval: ReturnType<typeof setInterval> | null = null;
-
-    try {
-      sse = new EventSource('/api/tracker/live-sse');
-      sse.onopen = () => {
-        setIsSseActive(true);
-        setIsLoading(false);
-      };
-      sse.onmessage = (event) => {
-        try {
-          const payload = JSON.parse(event.data);
-          if (payload && payload.type === 'sessions_list') {
-            setSessions(payload.data || []);
-            setLastRefreshedAt(new Date().toLocaleTimeString('en-US', { hour12: false }));
-          }
-        } catch {
-          // ignore
-        }
-      };
-      sse.onerror = () => {
-        setIsSseActive(false);
-        fetchSessionsDirect();
-      };
-    } catch {
-      // fallback
+    if (!adminToken) {
+      setSessions([]);
+      setIsSseActive(false);
+      setIsLoading(false);
+      return;
     }
 
+    let sse: EventSource | null = null;
+    let pollInterval: ReturnType<typeof setInterval> | null = null;
+    let cancelled = false;
+
+    const connectLiveStream = async () => {
+      try {
+        const ticketRes = await fetch('/api/tracker/sse-ticket', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${adminToken}` },
+        });
+        if (!ticketRes.ok || cancelled) return;
+        const { ticket } = await ticketRes.json();
+        if (!ticket || cancelled) return;
+
+        sse = new EventSource(`/api/tracker/live-sse?ticket=${encodeURIComponent(ticket)}`);
+        sse.onopen = () => {
+          setIsSseActive(true);
+          setIsLoading(false);
+        };
+        sse.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            if (payload && payload.type === 'sessions_list') {
+              setSessions(payload.data || []);
+              setLastRefreshedAt(new Date().toLocaleTimeString('en-US', { hour12: false }));
+            }
+          } catch {
+            // ignore
+          }
+        };
+        sse.onerror = () => {
+          setIsSseActive(false);
+          fetchSessionsDirect();
+        };
+      } catch {
+        // fallback to polling
+      }
+    };
+
+    connectLiveStream();
     pollInterval = setInterval(fetchSessionsDirect, 4000);
     fetchSessionsDirect();
 
     return () => {
+      cancelled = true;
       if (sse) sse.close();
       if (pollInterval) clearInterval(pollInterval);
     };
-  }, []);
+  }, [adminToken]);
 
   const now = Date.now();
   const sortedSessions = useMemo(

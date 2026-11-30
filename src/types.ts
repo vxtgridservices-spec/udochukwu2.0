@@ -1,9 +1,6 @@
 export type PageView =
   | 'home'
   | 'about'
-  | 'portfolio'
-  | 'services'
-  | 'industries'
   | 'testimonials'
   | 'audit'
   | 'blog'
@@ -11,7 +8,7 @@ export type PageView =
   | 'learn'
   | 'faq'
   | 'contact'
-  | 'dashboard'
+  | 'admin'
   | 'calculator'
   | 'buyfromudochukwu';
 
@@ -80,32 +77,6 @@ export interface BlogPost {
   likes: number;
   comments: BlogComment[];
   tags: string[];
-}
-
-export interface CaseStudy {
-  id: string;
-  title: string;
-  client: string;
-  industry: string;
-  problem: string;
-  solution: string;
-  technology: string[];
-  deliverables: string[];
-  image: string;
-  liveUrl: string;
-  summaryNote: string;
-}
-
-export interface ServicePackage {
-  id: string;
-  name: string;
-  tagline: string;
-  priceRange: string;
-  timeline: string;
-  targetAudience: string;
-  benefits: string[];
-  features: string[];
-  conversionFocus: string;
 }
 
 export interface ResourceItem {

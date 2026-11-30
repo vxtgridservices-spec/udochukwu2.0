@@ -1,5 +1,3 @@
-import portfolioFintechImg from '../assets/images/portfolio_fintech_system_1795212814679.jpg';
-import portfolioSecurityImg from '../assets/images/portfolio_security_portal_1795212815471.jpg';
 import marketplaceHeroCollectionImg from '../assets/images/marketplace_hero_collection_1795217192328.jpg';
 import productWorkstationLaptopImg from '../assets/images/product_workstation_laptop_1795217194287.jpg';
 import productAudioHeadsetImg from '../assets/images/product_audio_headset_1795217192953.jpg';
@@ -22,8 +20,6 @@ export const GENERATED_ASSETS = {
   itelSolarPanel300W: itelSolarKitImg,
   itelPowerTankCloseup: itelPowerTankDetailImg,
   solarInverter: solarInverterImg,
-  portfolioFintech: portfolioFintechImg,
-  portfolioSecurity: portfolioSecurityImg,
   marketplaceHeroCollection: marketplaceHeroCollectionImg,
   productWorkstationLaptop: productWorkstationLaptopImg,
   productAudioHeadset: productAudioHeadsetImg,

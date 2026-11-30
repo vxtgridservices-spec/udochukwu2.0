@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PageView } from '../types';
-import { getBlogs, PRELOADED_SERVICES, getMarketplaceProducts } from '../utils/storage';
+import { getBlogs, getMarketplaceProducts } from '../utils/storage';
 import { useSettings } from '../context/ThemeContext';
 import { Search, MessageSquare, ArrowUp, X, Menu } from 'lucide-react';
 import ItelFlashSaleBannerAd from './ItelFlashSaleBannerAd';
@@ -43,34 +43,28 @@ export default function Layout({ children, activePage, onNavigate }: LayoutProps
     const metaTitles: Record<PageView, string> = {
       home: 'Udochukwu — Official Website & Buyfromudochukwu',
       about: 'Who is Udochukwu | Biography & Background',
-      portfolio: 'Portfolio & Live Systems | Udochukwu',
-      services: 'VXTGrid Services & Solutions | Udochukwu',
-      industries: 'Sector Blueprints | Udochukwu',
       testimonials: 'Client Reviews | Udochukwu',
       audit: 'Free Technical Website Audit | Udochukwu',
       blog: 'Latest Articles & Field Notes | Udochukwu',
       resources: 'Free Checklists & Guides | Udochukwu',
       faq: 'Frequently Asked Questions | Udochukwu',
       contact: 'Contact & Inquiries | Udochukwu',
-      dashboard: 'Admin Dashboard | Udochukwu',
+      admin: 'Admin Console | Udochukwu',
       learn: 'Learn With Udochukwu',
       calculator: 'Revenue Scenario Estimator | Udochukwu',
       buyfromudochukwu: 'Buyfromudochukwu — Curated Multi-Category Marketplace',
     };
 
     const metaDescriptions: Record<PageView, string> = {
-      home: 'Official platform of Udochukwu — custom web engineering, VXTGrid Services, and the Buyfromudochukwu curated marketplace.',
+      home: 'Official platform of Udochukwu — custom web engineering and the Buyfromudochukwu curated marketplace.',
       about: 'Biography and background of Udochukwu, web designer and digital strategist.',
-      portfolio: 'Live web platforms built by Udochukwu including Truispay, OmnixMarket, and Global Sentinel Group.',
-      services: 'Custom React engineering, speed tuning, and SEO services.',
-      industries: 'Sector blueprints for hospitality, real estate, clinics, schools, and local commerce.',
       testimonials: 'Client reviews submitted directly by customers and business partners.',
       audit: 'Request a hands-on website speed and technical SEO review.',
       blog: 'Practical articles on website performance, local search, and clear design.',
       resources: 'Download planning templates and launch checklists.',
       faq: 'Clear answers about web engineering and Buyfromudochukwu marketplace policies.',
-      contact: 'Contact Udochukwu directly or schedule a strategy session.',
-      dashboard: 'Admin operations portal for Buyfromudochukwu inventory, orders, leads, and content.',
+      contact: 'Contact Udochukwu directly for web engineering inquiries and Buyfromudochukwu support.',
+      admin: 'Restricted administrator operations console.',
       learn: 'Structured frontend engineering curriculum and modules.',
       calculator: 'Interactive scenario estimator based on traffic and conversion inputs.',
       buyfromudochukwu: 'Buyfromudochukwu — a multi-category marketplace for tech gear, workstations, power hardware, seasonal discount deals, and transparent buyer policies.',
@@ -95,19 +89,19 @@ export default function Layout({ children, activePage, onNavigate }: LayoutProps
       jobTitle: 'Web Designer & Digital Strategist',
       worksFor: {
         '@type': 'Organization',
-        name: 'VXTGrid Services',
+        name: 'Buyfromudochukwu',
       },
       url: window.location.href,
     };
 
     let schemaScript = document.getElementById('vxt-schema-json');
     if (schemaScript) {
-      schemaScript.innerHTML = JSON.stringify(schemaJSON);
+      schemaScript.textContent = JSON.stringify(schemaJSON);
     } else {
       const script = document.createElement('script');
       script.id = 'vxt-schema-json';
       script.type = 'application/ld+json';
-      script.innerHTML = JSON.stringify(schemaJSON);
+      script.textContent = JSON.stringify(schemaJSON);
       document.head.appendChild(script);
     }
   }, [activePage]);
@@ -136,14 +130,6 @@ export default function Layout({ children, activePage, onNavigate }: LayoutProps
               page: 'blog' as const,
               details: b.excerpt,
             })),
-          ...PRELOADED_SERVICES.filter((s) =>
-            s.name.toLowerCase().includes(searchQuery.toLowerCase())
-          ).map((s) => ({
-            type: 'Service',
-            title: s.name,
-            page: 'services' as const,
-            details: s.tagline,
-          })),
         ];
 
   const isHome = activePage === 'home';
@@ -151,8 +137,6 @@ export default function Layout({ children, activePage, onNavigate }: LayoutProps
   const desktopNavLinks: { label: string; view: PageView }[] = [
     { label: 'Buyfromudochukwu', view: 'buyfromudochukwu' },
     { label: 'About', view: 'about' },
-    { label: 'Portfolio', view: 'portfolio' },
-    { label: 'Services', view: 'services' },
     { label: 'Blog', view: 'blog' },
     { label: 'Contact', view: 'contact' },
   ];
@@ -161,8 +145,6 @@ export default function Layout({ children, activePage, onNavigate }: LayoutProps
     { label: 'Home', view: 'home' },
     { label: 'Buyfromudochukwu', view: 'buyfromudochukwu' },
     { label: 'Who is Udochukwu', view: 'about' },
-    { label: 'Portfolio & Systems', view: 'portfolio' },
-    { label: 'Services', view: 'services' },
     { label: 'Latest Articles', view: 'blog' },
     { label: 'Client Reviews', view: 'testimonials' },
     { label: 'Technical Audit', view: 'audit' },
@@ -170,7 +152,6 @@ export default function Layout({ children, activePage, onNavigate }: LayoutProps
     { label: 'Resources', view: 'resources' },
     { label: 'FAQs', view: 'faq' },
     { label: 'Contact', view: 'contact' },
-    { label: 'Admin Dashboard', view: 'dashboard' },
   ];
 
   return (
@@ -372,7 +353,7 @@ export default function Layout({ children, activePage, onNavigate }: LayoutProps
               <input
                 type="text"
                 autoFocus
-                placeholder="Search Buyfromudochukwu, services, or articles..."
+                placeholder="Search Buyfromudochukwu or articles..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-slate-900 border border-slate-700 px-5 py-4 text-white text-sm sm:text-base focus:border-white focus:outline-hidden"
@@ -409,24 +390,10 @@ export default function Layout({ children, activePage, onNavigate }: LayoutProps
         )}
       </AnimatePresence>
 
-      {/* ELONMUSK-STYLE MINIMAL FOOTER */}
+      {/* MINIMAL FOOTER (No public admin links) */}
       <footer className="bg-[#23283d] text-slate-300 py-8 border-t border-white/10">
         <div className="max-w-5xl mx-auto px-6 flex items-center justify-center gap-4 text-xs font-sans tracking-wide">
           <span>© Udochukwu.com.ng</span>
-          <span className="text-white/25" aria-hidden="true">
-            ·
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate('dashboard');
-              window.scrollTo({ top: 0, behavior: 'instant' });
-            }}
-            className="text-slate-400 hover:text-white transition-colors cursor-pointer"
-            title="Open Admin Dashboard"
-          >
-            Admin
-          </button>
         </div>
       </footer>
     </div>

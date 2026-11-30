@@ -6,11 +6,7 @@ import {
   Plus,
   Minus,
   Star,
-  Pencil,
-  Save,
-  Trash,
   Check,
-  Upload,
   Play,
   Pause,
   RotateCcw,
@@ -22,13 +18,11 @@ import {
 import { MarketplaceProduct, MarketplaceOrder, ProductReview } from '../types';
 import {
   getMarketplaceProducts,
-  updateMarketplaceProduct,
-  deleteMarketplaceProduct,
-  saveMarketplaceOrder,
-  syncMarketplaceFromServer,
-  getProductReviews,
-  saveProductReview,
-  deleteProductReview,
+  syncMarketplaceProductsFromServer,
+  submitMarketplaceOrder,
+  fetchProductReviewsServer,
+  submitProductReviewServer,
+  safeUrl,
 } from '../utils/storage';
 import { GENERATED_ASSETS } from '../utils/generatedAssets';
 import { trackAction } from '../utils/tracker';
@@ -138,12 +132,13 @@ const MARKETPLACE_POLICIES = [
   },
   {
     id: 'curated',
-    title: 'Owner-Curated Quality & Support',
+    title: 'CAC Registered Business & Quality Support',
     summary:
-      'Listings on Buyfromudochukwu are curated and managed directly by Udochukwu.',
+      'Buyfromudochukwu operates as a registered business with the Corporate Affairs Commission (CAC) under the registered business name VXTGrid and Services.',
     clauses: [
-      'Every unit is vetted for specifications and backed by the warranty stated on its product page.',
-      'Direct order support: hello@udochukwu.com.ng or +234 705 219 9651.',
+      'Registered Business Name: VXTGrid and Services (registered with the Corporate Affairs Commission of Nigeria).',
+      'Every unit on Buyfromudochukwu is curated and vetted by Udochukwu and backed by the warranty stated on its product page.',
+      'Direct order support is available through the Contact page and WhatsApp dispatch desk.',
     ],
   },
 ];
@@ -221,8 +216,7 @@ function resolveInitialItemId(): string | null {
 
 export default function Buyfromudochukwu() {
   const [products, setProducts] = useState<MarketplaceProduct[]>(() => getMarketplaceProducts());
-  const [allReviews, setAllReviews] = useState<ProductReview[]>(() => getProductReviews());
-  const [isAdminLogged] = useState(() => localStorage.getItem('vxt_admin_logged') === 'true');
+  const [allReviews, setAllReviews] = useState<ProductReview[]>([]);
 
   // Navigation View State ('store' | 'item' | 'checkout' | 'policies')
   const [subView, setSubView] = useState<StoreSubView>(() =>
@@ -247,28 +241,6 @@ export default function Buyfromudochukwu() {
   const [isImageZoomOpen, setIsImageZoomOpen] = useState(false);
   const [previewQty, setPreviewQty] = useState(1);
   const [showRatingForm, setShowRatingForm] = useState(false);
-  const [shareCopiedState, setShareCopiedState] = useState<string>('idle');
-
-  // Admin Inline Edit State
-  const [isEditingItem, setIsEditingItem] = useState(false);
-  const [confirmDeleteStep, setConfirmDeleteStep] = useState(false);
-  const [adminSaveNotice, setAdminSaveNotice] = useState('');
-  const [editForm, setEditForm] = useState({
-    title: '',
-    subtitle: '',
-    category: 'Gadgets & Tech' as MarketplaceProduct['category'],
-    price: '',
-    compareAtPrice: '',
-    description: '',
-    specs: '',
-    primaryImage: '',
-    secondaryImage: '',
-    promoVideoUrl: '',
-    warranty: '',
-    inStock: true,
-    freeDeliveryEnugu: false,
-    paymentOnDeliveryEnugu: false,
-  });
 
   // Rating & Review Form (shown ONLY when user decides to rate)
   const [reviewRating, setReviewRating] = useState(5);
@@ -276,6 +248,8 @@ export default function Buyfromudochukwu() {
   const [reviewCity, setReviewCity] = useState('');
   const [reviewComment, setReviewComment] = useState('');
   const [reviewSubmittedNotice, setReviewSubmittedNotice] = useState('');
+  const [reviewError, setReviewError] = useState('');
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
 
   // Stepped Stress-Free Checkout State
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -288,6 +262,8 @@ export default function Buyfromudochukwu() {
   const [paymentMethod, setPaymentMethod] =
     useState<MarketplaceOrder['paymentMethod']>('Bank Transfer');
   const [confirmedOrder, setConfirmedOrder] = useState<MarketplaceOrder | null>(null);
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
 
   // Compact Promo Slide + Flash Deal Clock
   const [isPromoPlaying, setIsPromoPlaying] = useState(true);
@@ -298,10 +274,13 @@ export default function Buyfromudochukwu() {
   const [activePolicyId, setActivePolicyId] = useState<string>(MARKETPLACE_POLICIES[0].id);
 
   useEffect(() => {
-    syncMarketplaceFromServer().then(({ products: syncedProducts }) => {
+    syncMarketplaceProductsFromServer().then((syncedProducts) => {
       if (syncedProducts && syncedProducts.length > 0) {
         setProducts(syncedProducts);
       }
+    });
+    fetchProductReviewsServer().then((reviewsList) => {
+      setAllReviews(reviewsList);
     });
   }, []);
 
@@ -337,20 +316,23 @@ export default function Buyfromudochukwu() {
     [products, selectedProductId]
   );
 
-  // Listen to clicks from the sitewide floating itel Flash Sale flyer widget
+  // Listen to clicks from the sitewide floating promotional flyer widget
   useEffect(() => {
-    const executeItelPendingAction = (mode: 'view' | 'claim') => {
-      const target = products.find((p) => p.id === 'prod-itel-powertank-full');
+    const executeItelPendingAction = (mode: 'view' | 'claim', targetId?: string) => {
+      const resolvedId =
+        targetId ||
+        sessionStorage.getItem('vxt_itel_pending_product') ||
+        'prod-itel-powertank-full';
+      const target = products.find((p) => p.id === resolvedId) || products[0];
       if (!target) return;
       if (mode === 'claim') {
         addToCart(target, 1, true);
       } else {
-        setSelectedProductId(target.id);
-        setSubView('item');
+        openFullPagePreview(target);
         setIsImageZoomOpen(false);
-        window.scrollTo({ top: 0, behavior: 'instant' });
       }
       sessionStorage.removeItem('vxt_itel_pending_action');
+      sessionStorage.removeItem('vxt_itel_pending_product');
     };
 
     const initialPending = sessionStorage.getItem('vxt_itel_pending_action') as
@@ -362,9 +344,9 @@ export default function Buyfromudochukwu() {
     }
 
     const handleCustomAction = (e: Event) => {
-      const detail = (e as CustomEvent<{ mode?: 'view' | 'claim' }>).detail;
+      const detail = (e as CustomEvent<{ mode?: 'view' | 'claim'; productId?: string }>).detail;
       if (detail?.mode) {
-        executeItelPendingAction(detail.mode);
+        executeItelPendingAction(detail.mode, detail.productId);
       }
     };
     window.addEventListener('vxt-itel-action', handleCustomAction);
@@ -380,22 +362,6 @@ export default function Buyfromudochukwu() {
 
   useEffect(() => {
     if (selectedProduct) {
-      setEditForm({
-        title: selectedProduct.title,
-        subtitle: selectedProduct.subtitle,
-        category: selectedProduct.category,
-        price: String(selectedProduct.price),
-        compareAtPrice: selectedProduct.compareAtPrice ? String(selectedProduct.compareAtPrice) : '',
-        description: selectedProduct.description,
-        specs: selectedProduct.specs.join('\n'),
-        primaryImage: selectedProduct.images[0] || '',
-        secondaryImage: selectedProduct.images[1] || '',
-        promoVideoUrl: selectedProduct.promoVideoUrl || '',
-        warranty: selectedProduct.warranty,
-        inStock: selectedProduct.inStock,
-        freeDeliveryEnugu: selectedProduct.freeDeliveryEnugu,
-        paymentOnDeliveryEnugu: selectedProduct.paymentOnDeliveryEnugu,
-      });
       const variantParam = new URLSearchParams(window.location.search)
         .get('variant')
         ?.toLowerCase();
@@ -416,17 +382,14 @@ export default function Buyfromudochukwu() {
       setActiveImageIdx(resolvedIdx);
       setPreviewQty(1);
       setShowRatingForm(false);
-      setIsEditingItem(false);
-      setConfirmDeleteStep(false);
-      setAdminSaveNotice('');
       setReviewSubmittedNotice('');
+      setReviewError('');
     }
   }, [selectedProduct?.id]);
 
   const openFullPagePreview = (product: MarketplaceProduct) => {
     setSelectedProductId(product.id);
     setSubView('item');
-    setShareCopiedState('idle');
     const targetUrl =
       product.id === 'prod-itel-powertank-full'
         ? '/ad/itel-enugu'
@@ -437,6 +400,7 @@ export default function Buyfromudochukwu() {
   };
 
   const openCheckoutPage = () => {
+    setCheckoutError('');
     setCheckoutStep(confirmedOrder && cart.length === 0 ? 'done' : 'bag');
     setSubView('checkout');
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -449,8 +413,6 @@ export default function Buyfromudochukwu() {
 
   const backToStore = () => {
     setSubView('store');
-    setIsEditingItem(false);
-    setConfirmDeleteStep(false);
     window.history.replaceState({}, '', '/buyfromudochukwu');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -571,15 +533,18 @@ export default function Buyfromudochukwu() {
     );
   };
 
-  const handleCheckoutSubmit = (e: React.FormEvent) => {
+  const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim() || !customerPhone.trim() || !address.trim() || cart.length === 0) {
+      setCheckoutError('Please complete all required delivery details.');
       return;
     }
 
+    setCheckoutError('');
+    setIsSubmittingOrder(true);
     const finalCity = isEnuguRegionSelected ? selectedEnuguCity : deliveryRegion;
 
-    const order = saveMarketplaceOrder({
+    const result = await submitMarketplaceOrder({
       customerName: customerName.trim(),
       phone: customerPhone.trim(),
       city: finalCity,
@@ -587,19 +552,22 @@ export default function Buyfromudochukwu() {
       paymentMethod,
       items: cart.map((c) => ({
         productId: c.product.id,
-        title: c.product.title,
-        price: c.product.price,
         quantity: c.quantity,
       })),
-      deliveryFee: 0,
-      totalAmount: cartSubtotal,
     });
 
+    setIsSubmittingOrder(false);
+
+    if (!result.ok || !result.order) {
+      setCheckoutError(result.error || 'Could not confirm your order. Please try again.');
+      return;
+    }
+
     trackAction(
-      `Placed Buyfromudochukwu Order ${order.orderNumber} (₦${order.totalAmount.toLocaleString()}) in ${finalCity}`
+      `Placed Buyfromudochukwu Order ${result.order.orderNumber} (₦${result.order.totalAmount.toLocaleString()}) in ${finalCity}`
     );
 
-    setConfirmedOrder(order);
+    setConfirmedOrder(result.order);
     setCart([]);
     setCustomerName('');
     setCustomerPhone('');
@@ -608,101 +576,31 @@ export default function Buyfromudochukwu() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const handleAdminImageUpload = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    field: 'primaryImage' | 'secondaryImage'
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setEditForm((prev) => ({ ...prev, [field]: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleAdminVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setEditForm((prev) => ({ ...prev, promoVideoUrl: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleAdminSaveProduct = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedProduct) return;
-
-    const numericPrice = Number(editForm.price.replace(/[^0-9.]/g, ''));
-    if (!editForm.title.trim() || !numericPrice || !editForm.description.trim()) return;
-
-    const numericCompare = editForm.compareAtPrice
-      ? Number(editForm.compareAtPrice.replace(/[^0-9.]/g, ''))
-      : undefined;
-
-    const imagesList = [editForm.primaryImage.trim(), editForm.secondaryImage.trim()].filter(
-      Boolean
-    );
-    const specsList = editForm.specs
-      .split(/\n/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const updatedProduct: MarketplaceProduct = {
-      ...selectedProduct,
-      title: editForm.title.trim(),
-      subtitle: editForm.subtitle.trim() || selectedProduct.subtitle,
-      category: editForm.category,
-      price: numericPrice,
-      compareAtPrice: numericCompare && numericCompare > numericPrice ? numericCompare : undefined,
-      description: editForm.description.trim(),
-      specs: specsList.length > 0 ? specsList : selectedProduct.specs,
-      images: imagesList.length > 0 ? imagesList : selectedProduct.images,
-      promoVideoUrl: editForm.promoVideoUrl.trim() || undefined,
-      promoType: editForm.promoVideoUrl.trim() ? 'custom-video' : selectedProduct.promoType,
-      warranty: editForm.warranty.trim() || selectedProduct.warranty,
-      inStock: editForm.inStock,
-      freeDeliveryEnugu: editForm.freeDeliveryEnugu,
-      paymentOnDeliveryEnugu: editForm.paymentOnDeliveryEnugu,
-    };
-
-    const updatedCatalog = updateMarketplaceProduct(updatedProduct);
-    setProducts(updatedCatalog);
-    setIsEditingItem(false);
-    setAdminSaveNotice('Changes saved to catalog.');
-    setTimeout(() => setAdminSaveNotice(''), 4000);
-  };
-
-  const handleAdminDeleteProduct = () => {
-    if (!selectedProduct) return;
-    if (!confirmDeleteStep) {
-      setConfirmDeleteStep(true);
-      return;
-    }
-    const updatedCatalog = deleteMarketplaceProduct(selectedProduct.id);
-    setProducts(updatedCatalog);
-    setSelectedProductId(null);
-    backToStore();
-  };
-
-  const handleSubmitItemReview = (e: React.FormEvent) => {
+  const handleSubmitItemReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProduct || !reviewName.trim() || !reviewComment.trim()) return;
 
-    const updated = saveProductReview({
+    setReviewError('');
+    setIsSubmittingReview(true);
+
+    const result = await submitProductReviewServer({
       productId: selectedProduct.id,
       authorName: reviewName.trim(),
       city: reviewCity.trim() || undefined,
       rating: reviewRating,
       comment: reviewComment.trim(),
     });
-    setAllReviews(updated);
+
+    setIsSubmittingReview(false);
+
+    if (!result.ok) {
+      setReviewError(result.error || 'Unable to submit review right now.');
+      return;
+    }
+
+    if (result.reviews) {
+      setAllReviews(result.reviews);
+    }
     setReviewName('');
     setReviewCity('');
     setReviewComment('');
@@ -711,10 +609,6 @@ export default function Buyfromudochukwu() {
     setReviewSubmittedNotice('Thank you! Your rating and review have been added.');
     trackAction(`Rated "${selectedProduct.title}" (${reviewRating}/5)`);
     setTimeout(() => setReviewSubmittedNotice(''), 5000);
-  };
-
-  const handleRemoveItemReview = (reviewId: string) => {
-    setAllReviews(deleteProductReview(reviewId));
   };
 
   const renderStoreSubHeader = (secondaryBar?: React.ReactNode) => (
@@ -1097,6 +991,12 @@ export default function Buyfromudochukwu() {
                 />
               </div>
 
+              {checkoutError && (
+                <p className="text-xs font-mono text-rose-300 bg-rose-950/40 border border-rose-400/40 px-3.5 py-2.5">
+                  {checkoutError}
+                </p>
+              )}
+
               <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/10">
                 <button
                   type="button"
@@ -1108,9 +1008,12 @@ export default function Buyfromudochukwu() {
 
                 <button
                   type="submit"
-                  className="bg-white text-slate-950 hover:bg-slate-200 px-8 py-3.5 text-xs font-mono font-semibold uppercase tracking-[0.16em] cursor-pointer transition-colors"
+                  disabled={isSubmittingOrder}
+                  className="bg-white text-slate-950 hover:bg-slate-200 disabled:opacity-50 px-8 py-3.5 text-xs font-mono font-semibold uppercase tracking-[0.16em] cursor-pointer transition-colors"
                 >
-                  Confirm Order — ₦{cartSubtotal.toLocaleString()}
+                  {isSubmittingOrder
+                    ? 'Confirming Order...'
+                    : `Confirm Order — ₦${cartSubtotal.toLocaleString()}`}
                 </button>
               </div>
             </form>
@@ -1208,15 +1111,16 @@ export default function Buyfromudochukwu() {
   }
 
   // =========================================================================
-  // VIEW C: CALM FULL-PAGE ITEM PREVIEW (Uncluttered, Admin Editable, Rating on Demand)
+  // VIEW C: CALM FULL-PAGE ITEM PREVIEW (Strictly Public Read & Checkout)
   // =========================================================================
   if (subView === 'item' && selectedProduct) {
     const discountPct = getDiscountPercent(selectedProduct);
     const ratingStats = getProductRatingStats(selectedProduct.id);
     const galleryImages =
       selectedProduct.images && selectedProduct.images.length > 0
-        ? selectedProduct.images
+        ? selectedProduct.images.map((u) => safeUrl(u, true)).filter(Boolean)
         : [GENERATED_ASSETS.marketplaceHeroCollection];
+    const safePromoVideoUrl = safeUrl(selectedProduct.promoVideoUrl, false);
 
     return (
       <div className="bg-[#141824] text-white min-h-screen w-full overflow-x-hidden pb-24">
@@ -1231,249 +1135,11 @@ export default function Buyfromudochukwu() {
               <span>All Products</span>
             </button>
 
-            {isAdminLogged && (
-              <button
-                type="button"
-                onClick={() => setIsEditingItem((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] font-mono cursor-pointer transition-colors shrink-0 ${
-                  isEditingItem
-                    ? 'border-white bg-white text-slate-950 font-semibold'
-                    : 'border-white/25 text-slate-200 hover:border-white'
-                }`}
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                <span>{isEditingItem ? 'Close Edit' : 'Edit Item'}</span>
-              </button>
-            )}
+            <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider truncate">
+              {selectedProduct.category}
+            </span>
           </div>
         )}
-
-        {adminSaveNotice && (
-          <div className="bg-emerald-950/60 border-b border-emerald-500/30 py-2.5 px-4 text-center text-xs font-mono text-emerald-200 flex items-center justify-center gap-2">
-            <Check className="w-4 h-4 shrink-0" />
-            <span>{adminSaveNotice}</span>
-          </div>
-        )}
-
-        {/* Admin Inline Editor Panel (Strictly Admin Only) */}
-        <AnimatePresence>
-          {isAdminLogged && isEditingItem && (
-            <motion.section
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="bg-[#191f30] border-b border-white/15 overflow-hidden"
-            >
-              <form
-                onSubmit={handleAdminSaveProduct}
-                className="max-w-5xl mx-auto px-4 sm:px-8 py-6 space-y-5"
-              >
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <h2 className="text-sm font-mono uppercase tracking-wider text-white font-semibold">
-                    Edit Product Details
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={handleAdminDeleteProduct}
-                    className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-mono cursor-pointer ${
-                      confirmDeleteStep
-                        ? 'border-rose-400 bg-rose-600 text-white'
-                        : 'border-rose-400/30 text-rose-300 hover:border-rose-400'
-                    }`}
-                  >
-                    <Trash className="w-3.5 h-3.5" />
-                    <span>{confirmDeleteStep ? 'Confirm Delete' : 'Delete Item'}</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <input
-                    type="text"
-                    required
-                    placeholder="Product Title"
-                    value={editForm.title}
-                    onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                    className="bg-[#141824] border border-white/20 px-3.5 py-2.5 text-xs font-mono text-white focus:border-white focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Short Subtitle"
-                    value={editForm.subtitle}
-                    onChange={(e) => setEditForm({ ...editForm, subtitle: e.target.value })}
-                    className="bg-[#141824] border border-white/20 px-3.5 py-2.5 text-xs font-mono text-white focus:border-white focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <select
-                    value={editForm.category}
-                    onChange={(e) =>
-                      setEditForm({ ...editForm, category: e.target.value as any })
-                    }
-                    className="bg-[#141824] border border-white/20 px-3 py-2.5 text-xs font-mono text-white focus:border-white focus:outline-none"
-                  >
-                    <option value="Office Systems">Office Systems</option>
-                    <option value="Gadgets & Tech">Gadgets &amp; Tech</option>
-                    <option value="Power & Solar">Power &amp; Solar</option>
-                    <option value="Accessories">Accessories</option>
-                  </select>
-                  <input
-                    type="number"
-                    required
-                    placeholder="Sale Price (₦)"
-                    value={editForm.price}
-                    onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
-                    className="bg-[#141824] border border-white/20 px-3 py-2.5 text-xs font-mono text-white focus:border-white focus:outline-none"
-                  />
-                  <input
-                    type="number"
-                    placeholder="Compare Price"
-                    value={editForm.compareAtPrice}
-                    onChange={(e) =>
-                      setEditForm({ ...editForm, compareAtPrice: e.target.value })
-                    }
-                    className="bg-[#141824] border border-white/20 px-3 py-2.5 text-xs font-mono text-white focus:border-white focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Warranty"
-                    value={editForm.warranty}
-                    onChange={(e) => setEditForm({ ...editForm, warranty: e.target.value })}
-                    className="bg-[#141824] border border-white/20 px-3 py-2.5 text-xs font-mono text-white focus:border-white focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <textarea
-                    rows={3}
-                    required
-                    placeholder="Description"
-                    value={editForm.description}
-                    onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                    className="bg-[#141824] border border-white/20 px-3.5 py-2.5 text-xs font-mono text-white focus:border-white focus:outline-none resize-none"
-                  />
-                  <textarea
-                    rows={3}
-                    placeholder="Specs (one per line)"
-                    value={editForm.specs}
-                    onChange={(e) => setEditForm({ ...editForm, specs: e.target.value })}
-                    className="bg-[#141824] border border-white/20 px-3.5 py-2.5 text-xs font-mono text-white focus:border-white focus:outline-none resize-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Primary Image URL"
-                      value={editForm.primaryImage}
-                      onChange={(e) => setEditForm({ ...editForm, primaryImage: e.target.value })}
-                      className="flex-1 bg-[#141824] border border-white/20 px-3 py-2 text-xs font-mono text-white focus:border-white focus:outline-none"
-                    />
-                    <label className="border border-white/25 px-3 py-2 text-xs font-mono text-white cursor-pointer flex items-center">
-                      <Upload className="w-3.5 h-3.5" />
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => handleAdminImageUpload(e, 'primaryImage')}
-                      />
-                    </label>
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Second Photo URL"
-                      value={editForm.secondaryImage}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, secondaryImage: e.target.value })
-                      }
-                      className="flex-1 bg-[#141824] border border-white/20 px-3 py-2 text-xs font-mono text-white focus:border-white focus:outline-none"
-                    />
-                    <label className="border border-white/25 px-3 py-2 text-xs font-mono text-white cursor-pointer flex items-center">
-                      <Upload className="w-3.5 h-3.5" />
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => handleAdminImageUpload(e, 'secondaryImage')}
-                      />
-                    </label>
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Promo Video URL (.mp4)"
-                      value={editForm.promoVideoUrl}
-                      onChange={(e) => setEditForm({ ...editForm, promoVideoUrl: e.target.value })}
-                      className="flex-1 bg-[#141824] border border-white/20 px-3 py-2 text-xs font-mono text-white focus:border-white focus:outline-none"
-                    />
-                    <label className="border border-white/25 px-3 py-2 text-xs font-mono text-white cursor-pointer flex items-center">
-                      <span>MP4</span>
-                      <input
-                        type="file"
-                        accept="video/*"
-                        className="hidden"
-                        onChange={handleAdminVideoUpload}
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-5 text-xs font-mono text-slate-300">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={editForm.inStock}
-                      onChange={(e) => setEditForm({ ...editForm, inStock: e.target.checked })}
-                      className="accent-white"
-                    />
-                    <span>In Stock</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={editForm.freeDeliveryEnugu}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, freeDeliveryEnugu: e.target.checked })
-                      }
-                      className="accent-white"
-                    />
-                    <span>Enugu Free Delivery Eligible</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={editForm.paymentOnDeliveryEnugu}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, paymentOnDeliveryEnugu: e.target.checked })
-                      }
-                      className="accent-white"
-                    />
-                    <span>Enugu COD Eligible</span>
-                  </label>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-2 bg-white text-slate-950 px-5 py-2.5 text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>Save Changes</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingItem(false)}
-                    className="border border-white/20 text-slate-300 px-4 py-2.5 text-xs font-mono uppercase cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </motion.section>
-          )}
-        </AnimatePresence>
 
         {/* Main Calm Product Detail Layout */}
         <section className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-12 space-y-10">
@@ -1481,9 +1147,9 @@ export default function Buyfromudochukwu() {
             {/* Clean Media Gallery with Fullscreen High-Res Viewer */}
             <div className="lg:col-span-6 min-w-0 space-y-3">
               <div className="bg-[#0e111a] border border-white/10 aspect-[4/3] relative overflow-hidden group">
-                {selectedProduct.promoVideoUrl && activeImageIdx === -1 ? (
+                {safePromoVideoUrl && activeImageIdx === -1 ? (
                   <video
-                    src={selectedProduct.promoVideoUrl}
+                    src={safePromoVideoUrl}
                     controls
                     autoPlay
                     muted
@@ -1513,7 +1179,7 @@ export default function Buyfromudochukwu() {
                 )}
               </div>
 
-              {(galleryImages.length > 1 || selectedProduct.promoVideoUrl) && (
+              {(galleryImages.length > 1 || safePromoVideoUrl) && (
                 <div className="flex flex-wrap gap-2.5">
                   {galleryImages.map((imgUrl, idx) => (
                     <button
@@ -1534,7 +1200,7 @@ export default function Buyfromudochukwu() {
                       />
                     </button>
                   ))}
-                  {selectedProduct.promoVideoUrl && (
+                  {safePromoVideoUrl && (
                     <button
                       type="button"
                       onClick={() => setActiveImageIdx(-1)}
@@ -1760,154 +1426,6 @@ export default function Buyfromudochukwu() {
                     </li>
                   </ul>
                 </div>
-
-                {/* Facebook & Social Link Card Sharing */}
-                {(() => {
-                  const sharePath =
-                    selectedProduct.id === 'prod-itel-powertank-full'
-                      ? '/ad/itel-enugu'
-                      : `/buyfromudochukwu?item=${encodeURIComponent(selectedProduct.id)}`;
-                  const shareUrl = `${window.location.origin}${sharePath}`;
-                  const fbCaption =
-                    selectedProduct.id === 'prod-itel-powertank-full'
-                      ? `🔥 21% OFF itel Sponsored Flash Sale — Now ₦${selectedProduct.price.toLocaleString()} (Was ₦696,000, Save ₦146,000)\n\n✅ itel Power Tank 500W Hybrid Inverter + 1,000Wh LiFePO4 Battery\n✅ 300W Monocrystalline Solar Panel + 20m Cable Included\n✅ Free Doorstep Delivery & Pay on Delivery after live testing in Enugu\n\nOrder directly here 👇\n${shareUrl}`
-                      : `${selectedProduct.title} — ₦${selectedProduct.price.toLocaleString()} on Buyfromudochukwu.\n${selectedProduct.subtitle}\n\nInspect full specs & order here 👇\n${shareUrl}`;
-
-                  const handleCopyShare = (mode: string, textValue: string) => {
-                    navigator.clipboard?.writeText(textValue);
-                    setShareCopiedState(mode);
-                    setTimeout(() => setShareCopiedState('idle'), 2600);
-                  };
-
-                  const variantSlides =
-                    selectedProduct.id === 'prod-itel-powertank-full'
-                      ? [
-                          {
-                            id: 'flyer',
-                            label: 'Card 1: Graphic Ad Poster (21% OFF)',
-                            url: `${window.location.origin}/ad/itel-enugu`,
-                            download: '/share/itel-fb-ad-flyer.jpg',
-                            filename: 'itel-enugu-21off-ad-flyer.jpg',
-                          },
-                          {
-                            id: 'setup',
-                            label: 'Card 2: 3-Piece Solar Bundle',
-                            url: `${window.location.origin}/ad/itel-enugu?variant=setup`,
-                            download: '/share/itel-powertank-setup.jpg',
-                            filename: 'itel-powertank-bundle.jpg',
-                          },
-                          {
-                            id: 'detail',
-                            label: 'Card 3: Ports & Hardware Close-Up',
-                            url: `${window.location.origin}/ad/itel-enugu?variant=detail`,
-                            download: '/share/itel-powertank-detail.jpg',
-                            filename: 'itel-powertank-ports.jpg',
-                          },
-                          {
-                            id: 'solar',
-                            label: 'Card 4: 300W Panel + 20m Cable',
-                            url: `${window.location.origin}/ad/itel-enugu?variant=solar`,
-                            download: '/share/itel-solar-kit.jpg',
-                            filename: 'itel-300w-solar-20m-cable.jpg',
-                          },
-                        ]
-                      : [];
-
-                  return (
-                    <div className="border-t border-white/10 pt-4 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-xs font-mono text-slate-400 uppercase tracking-wider">
-                          Share on Facebook (Ad Poster &amp; Variant Cards)
-                        </h2>
-                        <a
-                          href={`https://developers.facebook.com/tools/debug/?q=${encodeURIComponent(shareUrl)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[11px] font-mono text-sky-400 hover:text-sky-300 underline underline-offset-4"
-                        >
-                          Verify / Refresh FB Cache ↗
-                        </a>
-                      </div>
-                      <div className="bg-[#191f30] border border-white/10 p-3 space-y-2.5">
-                        <p className="text-[11px] font-mono text-slate-300 break-all select-all">
-                          {shareUrl}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleCopyShare('link', shareUrl)}
-                            className="bg-white text-slate-950 hover:bg-slate-200 px-3 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
-                          >
-                            {shareCopiedState === 'link' ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Link Copied</span>
-                              </>
-                            ) : (
-                              <span>Copy Ad Link</span>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyShare('post', fbCaption)}
-                            className="border border-white/20 text-white hover:bg-white/5 px-3 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
-                          >
-                            {shareCopiedState === 'post' ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Post + Link Copied</span>
-                              </>
-                            ) : (
-                              <span>Copy Facebook Caption + Link</span>
-                            )}
-                          </button>
-                          <a
-                            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="border border-sky-400/40 text-sky-300 hover:bg-sky-500/10 px-3 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider inline-flex items-center"
-                          >
-                            Post to Facebook ↗
-                          </a>
-                        </div>
-
-                        {variantSlides.length > 0 && (
-                          <div className="border-t border-white/10 pt-3 space-y-2">
-                            <p className="text-[11px] font-sans text-slate-300 leading-relaxed">
-                              For <strong className="text-white">swappable Carousel slides</strong> on a Facebook Page or Meta Ad, add each card URL below (or download the 4 images directly):
-                            </p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                              {variantSlides.map((slide) => (
-                                <div
-                                  key={slide.id}
-                                  className="flex items-center justify-between gap-2 bg-[#141824] border border-white/10 px-2.5 py-1.5 text-[10px] font-mono"
-                                >
-                                  <span className="text-slate-200 truncate">{slide.label}</span>
-                                  <div className="flex items-center gap-2 shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() => handleCopyShare(`var-${slide.id}`, slide.url)}
-                                      className="text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer"
-                                    >
-                                      {shareCopiedState === `var-${slide.id}` ? 'Copied' : 'Copy URL'}
-                                    </button>
-                                    <a
-                                      href={slide.download}
-                                      download={slide.filename}
-                                      className="text-slate-400 hover:text-white underline underline-offset-2"
-                                    >
-                                      Save JPG
-                                    </a>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })()}
               </div>
             </div>
           </div>
@@ -2109,12 +1627,17 @@ export default function Buyfromudochukwu() {
                     className="w-full bg-[#141824] border border-white/20 px-3.5 py-2.5 text-xs font-mono text-white focus:border-white focus:outline-none resize-none"
                   />
 
+                  {reviewError && (
+                    <p className="text-xs font-mono text-rose-300">{reviewError}</p>
+                  )}
+
                   <div className="flex gap-3">
                     <button
                       type="submit"
-                      className="bg-white text-slate-950 hover:bg-slate-200 px-5 py-2.5 text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer"
+                      disabled={isSubmittingReview}
+                      className="bg-white text-slate-950 hover:bg-slate-200 disabled:opacity-50 px-5 py-2.5 text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer"
                     >
-                      Submit Review
+                      {isSubmittingReview ? 'Submitting...' : 'Submit Review'}
                     </button>
                     <button
                       type="button"
@@ -2151,15 +1674,6 @@ export default function Buyfromudochukwu() {
 
                       <div className="flex items-center gap-3 font-mono text-[11px] text-slate-400">
                         <span>{rev.createdAt}</span>
-                        {isAdminLogged && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveItemReview(rev.id)}
-                            className="text-rose-300 hover:text-white cursor-pointer"
-                          >
-                            Remove
-                          </button>
-                        )}
                       </div>
                     </div>
                     <p className="text-sm text-slate-300 font-sans leading-relaxed">
@@ -2465,7 +1979,7 @@ export default function Buyfromudochukwu() {
                       className="aspect-[4/3] bg-[#0e111a] overflow-hidden cursor-pointer relative border-b border-white/10"
                     >
                       <img
-                        src={product.images[0] || GENERATED_ASSETS.marketplaceHeroCollection}
+                        src={safeUrl(product.images[0], true) || GENERATED_ASSETS.marketplaceHeroCollection}
                         alt={product.title}
                         className={getProductImgClass(
                           product.images[0],

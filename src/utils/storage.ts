@@ -1,8 +1,5 @@
 import {
   BlogPost,
-  BlogComment,
-  CaseStudy,
-  ServicePackage,
   ResourceItem,
   AuditSubmission,
   ContactSubmission,
@@ -14,162 +11,36 @@ import {
 } from '../types';
 import { GENERATED_ASSETS } from './generatedAssets';
 
-// Real Engineering Portfolio Projects (Factual scope, zero fabricated statistics)
-export const PRELOADED_CASE_STUDIES: CaseStudy[] = [
-  {
-    id: 'case-truispay',
-    title: 'Engineering Truispay.co: A Responsive Digital Wallet Platform',
-    client: 'Truispay',
-    industry: 'Fintech & Digital Payments',
-    problem:
-      'Truispay needed a clean, responsive digital wallet web interface built for clarity during onboarding, balance management, and rapid fund transfers.',
-    solution:
-      'Engineered a responsive fintech portal with structured account flows, clear transaction history layouts, and modular React components designed for reliability on mobile connections.',
-    technology: ['React', 'Node.js', 'Tailwind CSS', 'Transaction Ledgers', 'Bank APIs'],
-    deliverables: [
-      'Responsive Wallet UI',
-      'Streamlined Onboarding Flow',
-      'Transaction Ledger Views',
-      'Mobile-First Optimization',
-    ],
-    image: GENERATED_ASSETS.portfolioFintech,
-    liveUrl: 'https://truispay.co',
-    summaryNote:
-      'Built from the ground up with clean component architecture focused on trust, speed, and everyday usability.',
-  },
-  {
-    id: 'case-omnixmarket',
-    title: 'Building OmnixMarket.online: Automated Digital Services Marketplace',
-    client: 'OmnixMarket',
-    industry: 'Digital Commerce',
-    problem:
-      'OmnixMarket required an organized storefront capable of presenting digital service packages clearly and processing high-frequency customer orders without layout clutter.',
-    solution:
-      'Developed a structured marketplace interface with fast service category filtering, API-driven fulfillment hooks, and a straightforward checkout experience.',
-    technology: ['React', 'Next.js', 'Payment Gateways', 'Fulfillment APIs', 'Tailwind CSS'],
-    deliverables: [
-      'Service Catalog Architecture',
-      'Automated Order API Integration',
-      'Wallet & Checkout Interface',
-      'Responsive Dashboard',
-    ],
-    image: GENERATED_ASSETS.itelPowerTankCloseup,
-    liveUrl: 'https://omnixmarket.online',
-    summaryNote:
-      'Focused on removing checkout friction so customers can browse services and place automated orders smoothly.',
-  },
-  {
-    id: 'case-globalsentinel',
-    title: 'Enterprise Web Presence for Global Sentinel Group',
-    client: 'Global Sentinel Group',
-    industry: 'Private Security & Risk Management',
-    problem:
-      'Global Sentinel Group needed a formal corporate web presence that clearly communicated operational capabilities and service divisions to enterprise prospects.',
-    solution:
-      'Crafted an authoritative corporate portal featuring structured service briefings, executive typography, and fast static asset delivery.',
-    technology: ['Vite', 'React', 'Motion', 'Tailwind CSS', 'CDN Delivery'],
-    deliverables: [
-      'Corporate Brand Portal',
-      'Service Division Briefings',
-      'Direct Enterprise Inquiry Flow',
-      'Technical SEO Structure',
-    ],
-    image: GENERATED_ASSETS.portfolioSecurity,
-    liveUrl: 'https://globalsentinelgroup.com',
-    summaryNote:
-      'Designed with disciplined layout hierarchy and restrained dark-slate styling suited to institutional security.',
-  },
-];
+export function safeUrl(url: string | undefined, allowDataImage = false): string {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  if (
+    allowDataImage &&
+    /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
 
-// Service Packages (Authentic pricing and deliverables without fabricated claims)
-export const PRELOADED_SERVICES: ServicePackage[] = [
-  {
-    id: 'svc-01',
-    name: 'The Enterprise Growth System',
-    tagline:
-      'Built for established businesses seeking custom React engineering, strong brand credibility, and structured lead capture.',
-    priceRange: '₦1,850,000+',
-    timeline: '4 - 6 Weeks',
-    targetAudience: 'Real Estate Developers, Hotels, Law Firms, Private Schools, Clinics',
-    benefits: [
-      'Custom React codebase tailored specifically to your business model',
-      'Direct inquiry and booking workflows without middleman dependency',
-      'Clean typography and layout structure that builds client confidence',
-    ],
-    features: [
-      'Tailored Brand Strategy & Copy Structure',
-      'Custom Layout Architecture (No generic templates)',
-      '100% Responsive React & TypeScript Build',
-      'Mobile Network Asset Compression & Optimization',
-      'Technical SEO Architecture (Schema & Semantic HTML)',
-      'Post-Launch Support & Security Maintenance',
-    ],
-    conversionFocus: 'Direct consultation booking, service scoping, and clear lead intake.',
-  },
-  {
-    id: 'svc-02',
-    name: 'High-Converting Landing & Funnel Kit',
-    tagline:
-      'Designed for growing brands and product launches needing a focused, fast-loading campaign destination.',
-    priceRange: '₦850,000+',
-    timeline: '2 Weeks',
-    targetAudience: 'Startups, Product Launches, Consultants, Restaurants, Retail Brands',
-    benefits: [
-      'Clear presentation of a single core offer or product line',
-      'Direct WhatsApp and form routing for immediate follow-up',
-      'Lightweight mobile bundle for reliable loading on cellular data',
-    ],
-    features: [
-      'Focused Visual Hierarchy & Offer Presentation',
-      'Interactive Lead Capture & Inquiry Forms',
-      'Fast Cloud Deployment',
-      'Direct WhatsApp & Email Notification Hooks',
-    ],
-    conversionFocus: 'Instant inquiry submissions and direct WhatsApp ordering.',
-  },
-  {
-    id: 'svc-03',
-    name: 'Website Redesign & Performance Optimization',
-    tagline:
-      'For businesses replacing slow, bloated templates with clean, maintainable frontend engineering.',
-    priceRange: '₦1,200,000+',
-    timeline: '3 Weeks',
-    targetAudience: 'E-commerce Stores, Logistics Firms, Hospitality & Corporate Portals',
-    benefits: [
-      'Eliminate heavy page-builder bloat and unused scripts',
-      'Modernize layout clarity across desktop and mobile screens',
-      'Improve search crawlability with clean semantic structure',
-    ],
-    features: [
-      'Complete Structural & Visual UX Rewrite',
-      'Asset Compression & Code-Splitting',
-      'URL Redirect Mapping & Technical SEO Cleanup',
-      'SSL, Security Headers & Hosting Migration Support',
-    ],
-    conversionFocus: 'Clear customer journeys and frictionless mobile navigation.',
-  },
-  {
-    id: 'svc-04',
-    name: 'Search Engine Optimization (SEO)',
-    tagline:
-      'Technical SEO structure and local search setup to help qualified buyers find your business organically.',
-    priceRange: 'Custom Retainer',
-    timeline: 'Ongoing',
-    targetAudience: 'Established businesses targeting high-intent regional search queries.',
-    benefits: [
-      'Clean metadata and Schema.org structured markup',
-      'Better alignment with local city and service search intent',
-      'Transparent reporting on indexation and search visibility',
-    ],
-    features: [
-      'Technical SEO Audits & Crawl Fixes',
-      'Intent-Focused Keyword Mapping',
-      'On-Page Optimization (Headers, Meta, Schema)',
-      'Local Business Profile & Directory Alignment',
-    ],
-    conversionFocus: 'Capturing high-intent organic search inquiries.',
-  },
-];
+function authHeaders(adminToken: string, extra: Record<string, string> = {}): Record<string, string> {
+  return {
+    ...extra,
+    Authorization: `Bearer ${adminToken}`,
+  };
+}
 
 // Blog Posts (Zero fake view/like counts; factual prose)
 export const PRELOADED_BLOGS: BlogPost[] = [
@@ -201,7 +72,7 @@ Speed is not merely a technical metric—it directly shapes whether a first-time
     category: 'Web Design',
     readTime: '4 min read',
     date: 'June 10, 2026',
-    image: GENERATED_ASSETS.portfolioFintech,
+    image: GENERATED_ASSETS.productWorkstationLaptop,
     views: 0,
     likes: 0,
     comments: [],
@@ -229,7 +100,7 @@ Instead of chasing vague, overly broad keywords, focus on clear service + locati
     category: 'SEO',
     readTime: '5 min read',
     date: 'May 24, 2026',
-    image: GENERATED_ASSETS.portfolioSecurity,
+    image: GENERATED_ASSETS.marketplaceHeroCollection,
     views: 0,
     likes: 0,
     comments: [],
@@ -435,442 +306,433 @@ export const PRELOADED_PRODUCTS: MarketplaceProduct[] = [
   },
 ];
 
-// --- PORTFOLIO CRUD & SYNC ---
-export const getCaseStudies = (): CaseStudy[] => {
-  try {
-    const stored = localStorage.getItem('vxt_portfolio_cases');
-    if (!stored) {
-      localStorage.setItem('vxt_portfolio_cases', JSON.stringify(PRELOADED_CASE_STUDIES));
-      return PRELOADED_CASE_STUDIES;
-    }
-    return JSON.parse(stored);
-  } catch {
-    return PRELOADED_CASE_STUDIES;
-  }
-};
-
-export const saveCaseStudy = (item: Omit<CaseStudy, 'id'>): CaseStudy[] => {
-  const list = getCaseStudies();
-  const created: CaseStudy = {
-    ...item,
-    id: `case-${Date.now().toString(36)}`,
-  };
-  const updated = [created, ...list];
-  localStorage.setItem('vxt_portfolio_cases', JSON.stringify(updated));
-  fetch('/api/portfolio', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ projects: updated }),
-  }).catch(() => {});
-  return updated;
-};
-
-export const deleteCaseStudy = (id: string): CaseStudy[] => {
-  const updated = getCaseStudies().filter((c) => c.id !== id);
-  localStorage.setItem('vxt_portfolio_cases', JSON.stringify(updated));
-  fetch('/api/portfolio', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ projects: updated }),
-  }).catch(() => {});
-  return updated;
-};
-
-// --- MARKETPLACE PRODUCTS CRUD & SYNC ---
+// --- MARKETPLACE PRODUCTS (PUBLIC READ + ADMIN WRITE) ---
 export const getMarketplaceProducts = (): MarketplaceProduct[] => {
   try {
-    const seededV6 = localStorage.getItem('vxt_marketplace_seed_v6');
     const stored = localStorage.getItem('vxt_marketplace_products');
-    if (!stored) {
-      localStorage.setItem('vxt_marketplace_products', JSON.stringify(PRELOADED_PRODUCTS));
-      localStorage.setItem('vxt_marketplace_seed_v6', 'true');
-      return PRELOADED_PRODUCTS;
-    }
+    if (!stored) return PRELOADED_PRODUCTS;
     const parsed = JSON.parse(stored) as MarketplaceProduct[];
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem('vxt_marketplace_products', JSON.stringify(PRELOADED_PRODUCTS));
-      localStorage.setItem('vxt_marketplace_seed_v6', 'true');
-      return PRELOADED_PRODUCTS;
-    }
-    if (!seededV6) {
-      const itelDefault = PRELOADED_PRODUCTS.find((p) => p.id === 'prod-itel-powertank-full');
-      const customItems = parsed.filter(
-        (p) =>
-          p.id !== 'prod-itel-powertank-full' &&
-          !PRELOADED_PRODUCTS.some((def) => def.id === p.id)
-      );
-      const refreshedPreloaded = PRELOADED_PRODUCTS.map((def) => {
-        if (def.id === 'prod-itel-powertank-full' && itelDefault) return itelDefault;
-        const existing = parsed.find((p) => p.id === def.id);
-        return existing || def;
-      });
-      const merged = [...customItems, ...refreshedPreloaded];
-      localStorage.setItem('vxt_marketplace_products', JSON.stringify(merged));
-      localStorage.setItem('vxt_marketplace_seed_v6', 'true');
-      return merged;
-    }
-    return parsed;
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : PRELOADED_PRODUCTS;
   } catch {
     return PRELOADED_PRODUCTS;
   }
 };
 
-export const persistMarketplaceProducts = (products: MarketplaceProduct[]) => {
-  localStorage.setItem('vxt_marketplace_products', JSON.stringify(products));
-  fetch('/api/marketplace/products', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ products }),
-  }).catch(() => {});
-};
-
-export const addMarketplaceProduct = (
-  product: Omit<MarketplaceProduct, 'id' | 'createdAt'>
-): MarketplaceProduct[] => {
-  const current = getMarketplaceProducts();
-  const newProduct: MarketplaceProduct = {
-    ...product,
-    id: `prod-${Date.now().toString(36)}`,
-    createdAt: new Date().toISOString().split('T')[0],
-  };
-  const updated = [newProduct, ...current];
-  persistMarketplaceProducts(updated);
-  return updated;
-};
-
-export const updateMarketplaceProduct = (updatedItem: MarketplaceProduct): MarketplaceProduct[] => {
-  const updated = getMarketplaceProducts().map((p) => (p.id === updatedItem.id ? updatedItem : p));
-  persistMarketplaceProducts(updated);
-  return updated;
-};
-
-export const deleteMarketplaceProduct = (id: string): MarketplaceProduct[] => {
-  const updated = getMarketplaceProducts().filter((p) => p.id !== id);
-  persistMarketplaceProducts(updated);
-  return updated;
-};
-
-export const syncMarketplaceFromServer = async (): Promise<{
-  products: MarketplaceProduct[];
-  orders: MarketplaceOrder[];
-}> => {
-  let products = getMarketplaceProducts();
-  let orders = getMarketplaceOrders();
+export const syncMarketplaceProductsFromServer = async (): Promise<MarketplaceProduct[]> => {
+  const local = getMarketplaceProducts();
   try {
-    const [prodRes, ordRes] = await Promise.all([
-      fetch('/api/marketplace/products'),
-      fetch('/api/marketplace/orders'),
-    ]);
+    const prodRes = await fetch('/api/marketplace/products');
     if (prodRes.ok) {
       const data = await prodRes.json();
       if (Array.isArray(data.products) && data.products.length > 0) {
-        const itelDefault = PRELOADED_PRODUCTS.find((p) => p.id === 'prod-itel-powertank-full')!;
-        if (!localStorage.getItem('vxt_marketplace_server_v6')) {
-          const withoutOldItel = data.products.filter(
-            (p: MarketplaceProduct) => p.id !== 'prod-itel-powertank-full'
-          );
-          const existingIds = new Set(withoutOldItel.map((p: MarketplaceProduct) => p.id));
-          const missingDefaults = PRELOADED_PRODUCTS.filter(
-            (p) => p.id !== 'prod-itel-powertank-full' && !existingIds.has(p.id)
-          );
-          products = [...withoutOldItel, itelDefault, ...missingDefaults];
-          localStorage.setItem('vxt_marketplace_server_v6', 'true');
-        } else {
-          products = data.products;
-        }
-        localStorage.setItem('vxt_marketplace_products', JSON.stringify(products));
-      }
-    }
-    if (ordRes.ok) {
-      const data = await ordRes.json();
-      if (Array.isArray(data.orders) && data.orders.length > 0) {
-        orders = data.orders;
-        localStorage.setItem('vxt_marketplace_orders', JSON.stringify(orders));
+        localStorage.setItem('vxt_marketplace_products', JSON.stringify(data.products));
+        return data.products;
       }
     }
   } catch {
-    // fallback to localStorage silently
+    // fallback silently
   }
-  return { products, orders };
+  return local;
 };
 
-// --- MARKETPLACE ORDERS CRUD ---
-export const getMarketplaceOrders = (): MarketplaceOrder[] => {
+export const persistMarketplaceProductsServer = async (
+  products: MarketplaceProduct[],
+  adminToken: string
+): Promise<{ ok: boolean; error?: string }> => {
   try {
-    const stored = localStorage.getItem('vxt_marketplace_orders');
-    return stored ? JSON.parse(stored) : [];
+    const res = await fetch('/api/marketplace/products', {
+      method: 'POST',
+      headers: authHeaders(adminToken, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ products }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, error: data.error || 'Failed to save products.' };
+    }
+    localStorage.setItem('vxt_marketplace_products', JSON.stringify(products));
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Network error while saving products.' };
+  }
+};
+
+// --- MARKETPLACE ORDERS (PUBLIC APPEND-ONLY CHECKOUT + ADMIN MANAGEMENT) ---
+export const submitMarketplaceOrder = async (payload: {
+  customerName: string;
+  phone: string;
+  city: string;
+  address: string;
+  paymentMethod: MarketplaceOrder['paymentMethod'];
+  items: { productId: string; quantity: number }[];
+  deliveryNotes?: string;
+}): Promise<{ ok: boolean; order?: MarketplaceOrder; error?: string }> => {
+  try {
+    const res = await fetch('/api/marketplace/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.order) {
+      return { ok: false, error: data.error || 'Unable to place order right now.' };
+    }
+    return { ok: true, order: data.order as MarketplaceOrder };
+  } catch {
+    return { ok: false, error: 'Network error while placing order.' };
+  }
+};
+
+export const fetchAdminOrders = async (adminToken: string): Promise<MarketplaceOrder[]> => {
+  try {
+    const res = await fetch('/api/marketplace/orders', {
+      headers: authHeaders(adminToken),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data.orders) ? data.orders : [];
   } catch {
     return [];
   }
 };
 
-export const persistMarketplaceOrders = (orders: MarketplaceOrder[]) => {
-  localStorage.setItem('vxt_marketplace_orders', JSON.stringify(orders));
-  fetch('/api/marketplace/orders', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ orders }),
-  }).catch(() => {});
-};
-
-export const saveMarketplaceOrder = (
-  order: Omit<MarketplaceOrder, 'id' | 'orderNumber' | 'status' | 'createdAt'>
-): MarketplaceOrder => {
-  const current = getMarketplaceOrders();
-  const created: MarketplaceOrder = {
-    ...order,
-    id: `ord-${Date.now().toString(36)}`,
-    orderNumber: `UDK-${Math.floor(1000 + Math.random() * 9000)}`,
-    status: 'Pending Confirmation',
-    createdAt: new Date().toLocaleString(),
-  };
-  const updated = [created, ...current];
-  persistMarketplaceOrders(updated);
-  return created;
-};
-
-export const updateMarketplaceOrderStatus = (
+export const updateOrderStatusServer = async (
   orderId: string,
-  status: MarketplaceOrder['status']
-): MarketplaceOrder[] => {
-  const updated = getMarketplaceOrders().map((o) => (o.id === orderId ? { ...o, status } : o));
-  persistMarketplaceOrders(updated);
-  return updated;
-};
-
-export const deleteMarketplaceOrder = (orderId: string): MarketplaceOrder[] => {
-  const updated = getMarketplaceOrders().filter((o) => o.id !== orderId);
-  persistMarketplaceOrders(updated);
-  return updated;
-};
-
-// --- PER-PRODUCT RATINGS & REVIEWS (Real buyer submissions only) ---
-export const getProductReviews = (productId?: string): ProductReview[] => {
+  status: MarketplaceOrder['status'],
+  adminToken: string
+): Promise<{ ok: boolean; orders?: MarketplaceOrder[]; error?: string }> => {
   try {
-    const stored = localStorage.getItem('vxt_product_reviews');
-    const all: ProductReview[] = stored ? JSON.parse(stored) : [];
-    return productId ? all.filter((r) => r.productId === productId) : all;
+    const res = await fetch(`/api/marketplace/orders/${encodeURIComponent(orderId)}`, {
+      method: 'PATCH',
+      headers: authHeaders(adminToken, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ status }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to update order.' };
+    return { ok: true, orders: Array.isArray(data.orders) ? data.orders : [] };
+  } catch {
+    return { ok: false, error: 'Network error while updating order.' };
+  }
+};
+
+export const deleteOrderServer = async (
+  orderId: string,
+  adminToken: string
+): Promise<{ ok: boolean; orders?: MarketplaceOrder[]; error?: string }> => {
+  try {
+    const res = await fetch(`/api/marketplace/orders/${encodeURIComponent(orderId)}`, {
+      method: 'DELETE',
+      headers: authHeaders(adminToken),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to delete order.' };
+    return { ok: true, orders: Array.isArray(data.orders) ? data.orders : [] };
+  } catch {
+    return { ok: false, error: 'Network error while deleting order.' };
+  }
+};
+
+// --- PER-PRODUCT RATINGS & REVIEWS ---
+export const fetchProductReviewsServer = async (productId?: string): Promise<ProductReview[]> => {
+  try {
+    const query = productId ? `?productId=${encodeURIComponent(productId)}` : '';
+    const res = await fetch(`/api/product-reviews${query}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data.reviews) ? data.reviews : [];
   } catch {
     return [];
   }
 };
 
-export const saveProductReview = (
+export const submitProductReviewServer = async (
   review: Omit<ProductReview, 'id' | 'createdAt'>
-): ProductReview[] => {
-  const all = getProductReviews();
-  const created: ProductReview = {
-    ...review,
-    rating: Math.min(5, Math.max(1, Math.round(review.rating))),
-    id: `prv-${Date.now().toString(36)}`,
-    createdAt: new Date().toLocaleDateString('en-US', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }),
-  };
-  const updated = [created, ...all];
-  localStorage.setItem('vxt_product_reviews', JSON.stringify(updated));
-  return updated;
-};
-
-export const deleteProductReview = (reviewId: string): ProductReview[] => {
-  const updated = getProductReviews().filter((r) => r.id !== reviewId);
-  localStorage.setItem('vxt_product_reviews', JSON.stringify(updated));
-  return updated;
-};
-
-// --- CLIENT REVIEWS (Real submissions only; starts empty) ---
-export const getClientReviews = (): ClientReview[] => {
+): Promise<{ ok: boolean; reviews?: ProductReview[]; error?: string }> => {
   try {
-    const stored = localStorage.getItem('vxt_client_reviews');
-    return stored ? JSON.parse(stored) : [];
+    const res = await fetch('/api/product-reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(review),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Unable to save review.' };
+    return { ok: true, reviews: Array.isArray(data.reviews) ? data.reviews : [] };
+  } catch {
+    return { ok: false, error: 'Network error submitting review.' };
+  }
+};
+
+export const deleteProductReviewServer = async (
+  reviewId: string,
+  adminToken: string
+): Promise<{ ok: boolean; reviews?: ProductReview[]; error?: string }> => {
+  try {
+    const res = await fetch(`/api/product-reviews/${encodeURIComponent(reviewId)}`, {
+      method: 'DELETE',
+      headers: authHeaders(adminToken),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to delete review.' };
+    return { ok: true, reviews: Array.isArray(data.reviews) ? data.reviews : [] };
+  } catch {
+    return { ok: false, error: 'Network error deleting review.' };
+  }
+};
+
+// --- CLIENT REVIEWS (PUBLIC APPEND-ONLY + ADMIN MODERATION) ---
+export const fetchClientReviewsServer = async (): Promise<ClientReview[]> => {
+  try {
+    const res = await fetch('/api/reviews');
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data.reviews) ? data.reviews : [];
   } catch {
     return [];
   }
 };
 
-export const saveClientReview = (
+export const submitClientReviewServer = async (
   review: Omit<ClientReview, 'id' | 'submittedAt'>
-): ClientReview[] => {
-  const current = getClientReviews();
-  const created: ClientReview = {
-    ...review,
-    id: `rev-${Date.now().toString(36)}`,
-    submittedAt: new Date().toLocaleDateString('en-US', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }),
-  };
-  const updated = [created, ...current];
-  localStorage.setItem('vxt_client_reviews', JSON.stringify(updated));
-  fetch('/api/reviews', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reviews: updated }),
-  }).catch(() => {});
-  return updated;
-};
-
-export const deleteClientReview = (id: string): ClientReview[] => {
-  const updated = getClientReviews().filter((r) => r.id !== id);
-  localStorage.setItem('vxt_client_reviews', JSON.stringify(updated));
-  fetch('/api/reviews', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reviews: updated }),
-  }).catch(() => {});
-  return updated;
-};
-
-// --- AUDITS / BOOKINGS / CONTACTS ---
-export const getAudits = (): AuditSubmission[] => {
+): Promise<{ ok: boolean; reviews?: ClientReview[]; error?: string }> => {
   try {
-    const audits = localStorage.getItem('vxt_audits');
-    return audits ? JSON.parse(audits) : [];
+    const res = await fetch('/api/reviews/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(review),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Unable to submit review.' };
+    return { ok: true, reviews: Array.isArray(data.reviews) ? data.reviews : [] };
   } catch {
-    return [];
+    return { ok: false, error: 'Network error submitting review.' };
   }
 };
 
-export const saveAudit = (
-  submission: Omit<AuditSubmission, 'id' | 'submittedAt' | 'status'>
-): AuditSubmission => {
-  const list = getAudits();
-  const newItem: AuditSubmission = {
-    ...submission,
-    id: `audit-${Math.random().toString(36).slice(2, 11)}`,
-    submittedAt: new Date().toLocaleString(),
-    status: 'Pending Review',
-    reportId: `REQ-${Math.floor(100000 + Math.random() * 900000)}`,
-  };
-  list.unshift(newItem);
-  localStorage.setItem('vxt_audits', JSON.stringify(list));
-  return newItem;
-};
-
-export const getBookings = (): Booking[] => {
+export const deleteClientReviewServer = async (
+  id: string,
+  adminToken: string
+): Promise<{ ok: boolean; reviews?: ClientReview[]; error?: string }> => {
   try {
-    const b = localStorage.getItem('vxt_bookings');
-    return b ? JSON.parse(b) : [];
+    const res = await fetch(`/api/reviews/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: authHeaders(adminToken),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to delete review.' };
+    return { ok: true, reviews: Array.isArray(data.reviews) ? data.reviews : [] };
   } catch {
-    return [];
+    return { ok: false, error: 'Network error deleting review.' };
   }
 };
 
-export const saveBooking = (b: Omit<Booking, 'id' | 'createdAt'>): Booking => {
-  const list = getBookings();
-  const newItem: Booking = {
-    ...b,
-    id: `bk-${Math.random().toString(36).slice(2, 11)}`,
-    createdAt: new Date().toLocaleDateString(),
-  };
-  list.unshift(newItem);
-  localStorage.setItem('vxt_bookings', JSON.stringify(list));
-  return newItem;
-};
-
-export const getContacts = (): ContactSubmission[] => {
-  try {
-    const c = localStorage.getItem('vxt_contacts');
-    return c ? JSON.parse(c) : [];
-  } catch {
-    return [];
-  }
-};
-
-export const saveContact = (
-  c: Omit<ContactSubmission, 'id' | 'submittedAt'>
-): ContactSubmission => {
-  const list = getContacts();
-  const newItem: ContactSubmission = {
-    ...c,
-    id: `ct-${Math.random().toString(36).slice(2, 11)}`,
-    submittedAt: new Date().toLocaleString(),
-  };
-  list.unshift(newItem);
-  localStorage.setItem('vxt_contacts', JSON.stringify(list));
-  return newItem;
-};
-
-// --- BLOGS ---
+// --- BLOGS (REAL SERVER VIEWS, LIKES, COMMENTS & ADMIN CRUD) ---
 export const getBlogs = (): BlogPost[] => {
   try {
     const stored = localStorage.getItem('vxt_blogs');
-    if (!stored) {
-      localStorage.setItem('vxt_blogs', JSON.stringify(PRELOADED_BLOGS));
-      return PRELOADED_BLOGS;
-    }
-    return JSON.parse(stored);
+    if (!stored) return PRELOADED_BLOGS;
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : PRELOADED_BLOGS;
   } catch {
     return PRELOADED_BLOGS;
   }
 };
 
-export const saveBlogComment = (
-  blogId: string,
-  comment: Omit<BlogComment, 'id' | 'createdAt'>
-): BlogPost[] => {
-  const blogs = getBlogs();
-  const updated = blogs.map((b) => {
-    if (b.id === blogId) {
-      const comments = b.comments || [];
-      const newComment: BlogComment = {
-        ...comment,
-        id: `com-${Math.random().toString(36).slice(2, 11)}`,
-        createdAt: new Date().toLocaleDateString('en-US', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        }),
-      };
-      return { ...b, comments: [...comments, newComment] };
-    }
-    return b;
-  });
-  localStorage.setItem('vxt_blogs', JSON.stringify(updated));
-  return updated;
-};
-
-export const saveBlog = (
-  blog: Omit<BlogPost, 'id' | 'views' | 'likes' | 'comments'>
-): BlogPost[] => {
-  const blogs = getBlogs();
-  const newBlog: BlogPost = {
-    ...blog,
-    id: `blog-${Math.random().toString(36).slice(2, 11)}`,
-    views: 0,
-    likes: 0,
-    comments: [],
-  };
-  const updated = [newBlog, ...blogs];
-  localStorage.setItem('vxt_blogs', JSON.stringify(updated));
-  return updated;
-};
-
-export const deleteBlog = (blogId: string): BlogPost[] => {
-  const updated = getBlogs().filter((b) => b.id !== blogId);
-  localStorage.setItem('vxt_blogs', JSON.stringify(updated));
-  return updated;
-};
-
-// --- NEWSLETTER ---
-export const getNewsletterSubscribers = (): string[] => {
+export const fetchBlogsServer = async (): Promise<BlogPost[]> => {
+  const fallback = getBlogs();
   try {
-    const s = localStorage.getItem('vxt_subscribers');
-    return s ? JSON.parse(s) : [];
+    const res = await fetch('/api/blogs');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.blogs) && data.blogs.length > 0) {
+        localStorage.setItem('vxt_blogs', JSON.stringify(data.blogs));
+        return data.blogs;
+      }
+    }
   } catch {
-    return [];
+    // silent fallback
+  }
+  return fallback;
+};
+
+export const recordBlogViewServer = async (blogId: string): Promise<BlogPost | null> => {
+  try {
+    const res = await fetch(`/api/blogs/${encodeURIComponent(blogId)}/view`, {
+      method: 'POST',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.blog || null;
+  } catch {
+    return null;
   }
 };
 
-export const saveNewsletterSubscriber = (email: string): boolean => {
-  const list = getNewsletterSubscribers();
-  if (list.includes(email.trim().toLowerCase())) return false;
-  list.push(email.trim().toLowerCase());
-  localStorage.setItem('vxt_subscribers', JSON.stringify(list));
-  return true;
+export const likeBlogServer = async (blogId: string): Promise<BlogPost | null> => {
+  try {
+    const res = await fetch(`/api/blogs/${encodeURIComponent(blogId)}/like`, {
+      method: 'POST',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.blog || null;
+  } catch {
+    return null;
+  }
+};
+
+export const postBlogCommentServer = async (
+  blogId: string,
+  comment: { author: string; email?: string; content: string }
+): Promise<{ ok: boolean; blog?: BlogPost; blogs?: BlogPost[]; error?: string }> => {
+  try {
+    const res = await fetch(`/api/blogs/${encodeURIComponent(blogId)}/comments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(comment),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to post comment.' };
+    return { ok: true, blog: data.blog, blogs: data.blogs };
+  } catch {
+    return { ok: false, error: 'Network error posting comment.' };
+  }
+};
+
+export const createBlogServer = async (
+  blog: Omit<BlogPost, 'id' | 'views' | 'likes' | 'comments' | 'date'>,
+  adminToken: string
+): Promise<{ ok: boolean; blogs?: BlogPost[]; error?: string }> => {
+  try {
+    const res = await fetch('/api/blogs', {
+      method: 'POST',
+      headers: authHeaders(adminToken, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify(blog),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to create blog post.' };
+    return { ok: true, blogs: data.blogs };
+  } catch {
+    return { ok: false, error: 'Network error creating blog post.' };
+  }
+};
+
+export const deleteBlogServer = async (
+  blogId: string,
+  adminToken: string
+): Promise<{ ok: boolean; blogs?: BlogPost[]; error?: string }> => {
+  try {
+    const res = await fetch(`/api/blogs/${encodeURIComponent(blogId)}`, {
+      method: 'DELETE',
+      headers: authHeaders(adminToken),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to delete article.' };
+    return { ok: true, blogs: data.blogs };
+  } catch {
+    return { ok: false, error: 'Network error deleting article.' };
+  }
+};
+
+// --- LEADS & SUBSCRIBERS (PUBLIC SUBMIT + ADMIN READ/DELETE) ---
+export interface AdminLeadsPayload {
+  bookings: Booking[];
+  contacts: ContactSubmission[];
+  audits: AuditSubmission[];
+  subscribers: string[];
+}
+
+export const fetchAdminLeadsServer = async (adminToken: string): Promise<AdminLeadsPayload> => {
+  try {
+    const res = await fetch('/api/leads', {
+      headers: authHeaders(adminToken),
+    });
+    if (!res.ok) return { bookings: [], contacts: [], audits: [], subscribers: [] };
+    const data = await res.json();
+    return {
+      bookings: Array.isArray(data.bookings) ? data.bookings : [],
+      contacts: Array.isArray(data.contacts) ? data.contacts : [],
+      audits: Array.isArray(data.audits) ? data.audits : [],
+      subscribers: Array.isArray(data.subscribers) ? data.subscribers : [],
+    };
+  } catch {
+    return { bookings: [], contacts: [], audits: [], subscribers: [] };
+  }
+};
+
+export const submitContactServer = async (
+  c: Omit<ContactSubmission, 'id' | 'submittedAt'>
+): Promise<{ ok: boolean; error?: string }> => {
+  try {
+    const res = await fetch('/api/leads/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(c),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Unable to submit inquiry.' };
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Network error submitting inquiry.' };
+  }
+};
+
+export const submitAuditServer = async (
+  a: Omit<AuditSubmission, 'id' | 'submittedAt' | 'status'>
+): Promise<{ ok: boolean; audit?: AuditSubmission; error?: string }> => {
+  try {
+    const res = await fetch('/api/leads/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(a),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Unable to submit audit request.' };
+    return { ok: true, audit: data.audit as AuditSubmission };
+  } catch {
+    return { ok: false, error: 'Network error submitting audit request.' };
+  }
+};
+
+export const subscribeNewsletterServer = async (
+  email: string
+): Promise<{ ok: boolean; error?: string }> => {
+  try {
+    const res = await fetch('/api/leads/newsletter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Subscription failed.' };
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Network error subscribing.' };
+  }
+};
+
+export const deleteLeadServer = async (
+  type: 'bookings' | 'contacts' | 'audits',
+  id: string,
+  adminToken: string
+): Promise<{ ok: boolean; leads?: AdminLeadsPayload; error?: string }> => {
+  try {
+    const res = await fetch(`/api/leads/${encodeURIComponent(type)}/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: authHeaders(adminToken),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to delete lead.' };
+    return {
+      ok: true,
+      leads: {
+        bookings: Array.isArray(data.bookings) ? data.bookings : [],
+        contacts: Array.isArray(data.contacts) ? data.contacts : [],
+        audits: Array.isArray(data.audits) ? data.audits : [],
+        subscribers: Array.isArray(data.subscribers) ? data.subscribers : [],
+      },
+    };
+  } catch {
+    return { ok: false, error: 'Network error deleting lead.' };
+  }
 };
 
 // --- SITE SETTINGS ---
@@ -891,14 +753,194 @@ export const getSiteSettings = (): SiteSettings => {
     const s = localStorage.getItem('vxt_site_settings');
     const parsed = s ? JSON.parse(s) : DEFAULT_SETTINGS;
     return {
-      aboutImageUrl: parsed.aboutImageUrl || DEFAULT_SETTINGS.aboutImageUrl,
-      heroImageUrl: parsed.heroImageUrl || DEFAULT_SETTINGS.heroImageUrl,
+      aboutImageUrl: safeUrl(parsed.aboutImageUrl, true) || DEFAULT_SETTINGS.aboutImageUrl,
+      heroImageUrl: safeUrl(parsed.heroImageUrl, true) || DEFAULT_SETTINGS.heroImageUrl,
     };
   } catch {
     return DEFAULT_SETTINGS;
   }
 };
 
-export const saveSiteSettings = (settings: SiteSettings): void => {
-  localStorage.setItem('vxt_site_settings', JSON.stringify(settings));
+export const fetchSiteSettingsServer = async (): Promise<SiteSettings> => {
+  try {
+    const res = await fetch('/api/site-settings');
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.settings) {
+        const clean: SiteSettings = {
+          aboutImageUrl: safeUrl(data.settings.aboutImageUrl, true) || DEFAULT_SETTINGS.aboutImageUrl,
+          heroImageUrl: safeUrl(data.settings.heroImageUrl, true) || DEFAULT_SETTINGS.heroImageUrl,
+        };
+        localStorage.setItem('vxt_site_settings', JSON.stringify(clean));
+        return clean;
+      }
+    }
+  } catch {
+    // fallback
+  }
+  return getSiteSettings();
+};
+
+export const saveSiteSettingsServer = async (
+  settings: SiteSettings,
+  adminToken: string
+): Promise<{ ok: boolean; settings?: SiteSettings; error?: string }> => {
+  try {
+    const res = await fetch('/api/site-settings', {
+      method: 'POST',
+      headers: authHeaders(adminToken, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ settings }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to update site settings.' };
+    if (data.settings) {
+      localStorage.setItem('vxt_site_settings', JSON.stringify(data.settings));
+    }
+    return { ok: true, settings: data.settings };
+  } catch {
+    return { ok: false, error: 'Network error saving site settings.' };
+  }
+};
+
+// --- PROMOTIONAL AD & FACEBOOK CAMPAIGN CONFIG (ADMIN MANAGED) ---
+export interface PromoAdHighlight {
+  id: string;
+  badge: string;
+  line: string;
+}
+
+export interface PromoAdConfig {
+  enabled: boolean;
+  targetProductId: string;
+  sharePath: string;
+  badgeLabel: string;
+  tickerLabel: string;
+  brandLine: string;
+  headline: string;
+  priceDisplay: string;
+  comparePriceDisplay: string;
+  primaryCtaLabel: string;
+  secondaryCtaLabel: string;
+  minimizedTitle: string;
+  minimizedSubtitle: string;
+  flyerImage: string;
+  fbOgTitle: string;
+  fbOgDescription: string;
+  fbPosterImage: string;
+  highlights: PromoAdHighlight[];
+}
+
+export const DEFAULT_PROMO_AD_CONFIG: PromoAdConfig = {
+  enabled: true,
+  targetProductId: 'prod-itel-powertank-full',
+  sharePath: '/ad/itel-enugu',
+  badgeLabel: '21% OFF',
+  tickerLabel: 'itel Flash',
+  brandLine: 'itel Energy × Buyfromudochukwu',
+  headline: '500W ESS + 300W Panel + 20m Cable',
+  priceDisplay: '₦550,000',
+  comparePriceDisplay: '₦696,000',
+  primaryCtaLabel: 'Claim ₦550k COD',
+  secondaryCtaLabel: 'View Item',
+  minimizedTitle: '21% OFF · itel 500W + Solar',
+  minimizedSubtitle: '₦550,000 · Enugu Free COD',
+  flyerImage: GENERATED_ASSETS.itelEnuguFlyer,
+  fbOgTitle: '21% OFF Flash Sale: itel Power Tank Full Setup (500W ESS + 300W Solar + 20m Cable) — ₦550,000',
+  fbOgDescription:
+    'Save ₦146,000 (was ₦696,000). Complete 500W/1000Wh LiFePO4 Power Tank + 300W Solar Panel + 20m Cable. Free Enugu doorstep delivery & Pay on Delivery after live testing!',
+  fbPosterImage: '/share/itel-fb-ad-flyer.jpg',
+  highlights: [
+    {
+      id: 'deal',
+      badge: '₦146,000 Off · 21% Sponsored Flash Sale',
+      line: 'Keep TV, Fan, Laptop & Freezer ON in Silence — ₦550,000',
+    },
+    {
+      id: 'bundle',
+      badge: '300W Solar Panel + 20m Cable Included',
+      line: 'Complete 3-in-1 Box Ready to Mount From Roof to Room.',
+    },
+    {
+      id: 'enugu',
+      badge: 'Enugu Cities · ₦0 Delivery Fee',
+      line: 'Test Live With Your Appliances at Your Gate Before Paying.',
+    },
+    {
+      id: 'warranty',
+      badge: '6,000+ Cycles · 2-Year Warranty',
+      line: 'Zero Fuel Queues, Zero Noise — Official Replacement Cover.',
+    },
+  ],
+};
+
+export const getPromoAdConfig = (): PromoAdConfig => {
+  try {
+    const raw = localStorage.getItem('vxt_promo_ad_config');
+    if (!raw) return DEFAULT_PROMO_AD_CONFIG;
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_PROMO_AD_CONFIG,
+      ...parsed,
+      flyerImage: safeUrl(parsed.flyerImage, true) || DEFAULT_PROMO_AD_CONFIG.flyerImage,
+      fbPosterImage: safeUrl(parsed.fbPosterImage, true) || DEFAULT_PROMO_AD_CONFIG.fbPosterImage,
+      highlights:
+        Array.isArray(parsed.highlights) && parsed.highlights.length > 0
+          ? parsed.highlights
+          : DEFAULT_PROMO_AD_CONFIG.highlights,
+    };
+  } catch {
+    return DEFAULT_PROMO_AD_CONFIG;
+  }
+};
+
+export const savePromoAdConfigServer = async (
+  config: PromoAdConfig,
+  adminToken: string
+): Promise<{ ok: boolean; config?: PromoAdConfig; error?: string }> => {
+  try {
+    const res = await fetch('/api/ad-config', {
+      method: 'POST',
+      headers: authHeaders(adminToken, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ config }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'Failed to save promo configuration.' };
+    const merged: PromoAdConfig = {
+      ...DEFAULT_PROMO_AD_CONFIG,
+      ...(data.config || config),
+    };
+    localStorage.setItem('vxt_promo_ad_config', JSON.stringify(merged));
+    window.dispatchEvent(new CustomEvent('vxt-ad-config-updated', { detail: merged }));
+    return { ok: true, config: merged };
+  } catch {
+    return { ok: false, error: 'Network error saving promo configuration.' };
+  }
+};
+
+export const syncPromoAdConfigFromServer = async (): Promise<PromoAdConfig> => {
+  const local = getPromoAdConfig();
+  try {
+    const res = await fetch('/api/ad-config');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.config && typeof data.config === 'object') {
+        const merged: PromoAdConfig = {
+          ...DEFAULT_PROMO_AD_CONFIG,
+          ...data.config,
+          flyerImage: safeUrl(data.config.flyerImage, true) || DEFAULT_PROMO_AD_CONFIG.flyerImage,
+          fbPosterImage: safeUrl(data.config.fbPosterImage, true) || DEFAULT_PROMO_AD_CONFIG.fbPosterImage,
+          highlights:
+            Array.isArray(data.config.highlights) && data.config.highlights.length > 0
+              ? data.config.highlights
+              : DEFAULT_PROMO_AD_CONFIG.highlights,
+        };
+        localStorage.setItem('vxt_promo_ad_config', JSON.stringify(merged));
+        window.dispatchEvent(new CustomEvent('vxt-ad-config-updated', { detail: merged }));
+        return merged;
+      }
+    }
+  } catch {
+    // Fallback to local config
+  }
+  return local;
 };

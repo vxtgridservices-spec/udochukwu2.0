@@ -24,7 +24,7 @@ export default function FAQs({ onNavigate }: FAQsProps) {
     },
     {
       q: 'Can we manage products, articles, and client inquiries ourselves after launch?',
-      a: 'Yes. The built-in Admin Console lets you post products directly to Buyfromudochukwu, manage customer orders, publish articles, add portfolio projects, and review client inquiries.',
+      a: 'Yes. Dedicated back-office management workflows are included so authorized administrators can update Buyfromudochukwu products, coordinate orders, publish articles, and review inquiries.',
     },
     {
       q: 'How do Buyfromudochukwu shipping and the itel Power Tank Enugu offer work?',

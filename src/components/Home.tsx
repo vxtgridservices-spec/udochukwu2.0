@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { PageView } from '../types';
-import { getSiteSettings } from '../utils/storage';
+import { getSiteSettings, fetchSiteSettingsServer, safeUrl } from '../utils/storage';
 import { GENERATED_ASSETS } from '../utils/generatedAssets';
 import { ArrowRight, ShoppingBag } from 'lucide-react';
 
@@ -9,17 +9,23 @@ interface HomeProps {
 }
 
 export default function Home({ onNavigate }: HomeProps) {
+  const initialSettings = getSiteSettings();
   const [heroImageUrl, setHeroImageUrl] = useState(
-    'https://res.cloudinary.com/drghjqbak/image/upload/q_auto/f_auto/v1781921383/20260620_030810_tod4tg.jpg'
+    safeUrl(initialSettings.heroImageUrl, true) ||
+      'https://res.cloudinary.com/drghjqbak/image/upload/q_auto/f_auto/v1781921383/20260620_030810_tod4tg.jpg'
   );
   const [aboutImageUrl, setAboutImageUrl] = useState(
-    'https://res.cloudinary.com/drghjqbak/image/upload/q_auto/f_auto/v1781913441/1781783831624_3_a1uctp.jpg'
+    safeUrl(initialSettings.aboutImageUrl, true) ||
+      'https://res.cloudinary.com/drghjqbak/image/upload/q_auto/f_auto/v1781913441/1781783831624_3_a1uctp.jpg'
   );
 
   useEffect(() => {
-    const settings = getSiteSettings();
-    if (settings.heroImageUrl) setHeroImageUrl(settings.heroImageUrl);
-    if (settings.aboutImageUrl) setAboutImageUrl(settings.aboutImageUrl);
+    fetchSiteSettingsServer().then((settings) => {
+      const safeHero = safeUrl(settings.heroImageUrl, true);
+      const safeAbout = safeUrl(settings.aboutImageUrl, true);
+      if (safeHero) setHeroImageUrl(safeHero);
+      if (safeAbout) setAboutImageUrl(safeAbout);
+    });
   }, []);
 
   const scrollToOverview = () => {
@@ -54,11 +60,11 @@ export default function Home({ onNavigate }: HomeProps) {
           <div className="w-full max-w-2xl h-[1px] bg-white/80 my-6" />
 
           <p className="text-white text-xs sm:text-sm tracking-[0.18em] font-mono leading-relaxed max-w-2xl uppercase">
-            OFFICIAL RESOURCE ABOUT UDOCHUKWU, VXTGRID SERVICES, AND THE BUYFROMUDOCHUKWU MARKETPLACE.
+            OFFICIAL RESOURCE ABOUT UDOCHUKWU AND THE BUYFROMUDOCHUKWU MARKETPLACE.
           </p>
 
           <p className="text-white/90 text-[11px] sm:text-xs tracking-[0.18em] font-mono uppercase mt-6">
-            VXTGRID SERVICES · BUYFROMUDOCHUKWU · WEB DESIGN · NIGERIA &amp; REMOTE
+            BUYFROMUDOCHUKWU · WEB DESIGN · DIGITAL STRATEGY · NIGERIA &amp; REMOTE
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -135,57 +141,7 @@ export default function Home({ onNavigate }: HomeProps) {
         </div>
       </section>
 
-      {/* 4. VXTGRID SERVICES (Warm Sand-Amber Wash — Zero AI Claims) */}
-      <section
-        onClick={() => onNavigate('services')}
-        className="relative min-h-[42vh] flex flex-col justify-center items-start bg-[#8f6f47] hover:brightness-105 transition-all cursor-pointer overflow-hidden"
-      >
-        <div className="absolute inset-0 z-0">
-          <img
-            src={GENERATED_ASSETS.portfolioFintech}
-            alt="Web Engineering Architecture"
-            className="w-full h-full object-cover object-center opacity-20 mix-blend-luminosity"
-          />
-          <div className="absolute inset-0 bg-[#7f6039]/55" />
-        </div>
-
-        <div className="relative z-10 w-full max-w-5xl mx-auto px-6 sm:px-10 lg:px-14 py-16 text-left">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-sans font-semibold text-white tracking-tight">
-            VXTGrid Services
-          </h2>
-          <div className="w-full max-w-2xl h-[1px] bg-white/80 my-5" />
-          <p className="text-white/95 text-xs sm:text-sm tracking-[0.16em] font-mono leading-relaxed max-w-2xl uppercase">
-            CUSTOM REACT WEBSITES, MOBILE SPEED OPTIMIZATION, SEO FOUNDATIONS, AND CLEAN E-COMMERCE ARCHITECTURE.
-          </p>
-        </div>
-      </section>
-
-      {/* 5. PORTFOLIO & LIVE PROJECTS (Steel Blue Wash) */}
-      <section
-        onClick={() => onNavigate('portfolio')}
-        className="relative min-h-[42vh] flex flex-col justify-center items-start bg-[#4a628d] hover:brightness-105 transition-all cursor-pointer overflow-hidden"
-      >
-        <div className="absolute inset-0 z-0">
-          <img
-            src={GENERATED_ASSETS.portfolioSecurity}
-            alt="Live Client Systems"
-            className="w-full h-full object-cover object-center opacity-20 mix-blend-luminosity"
-          />
-          <div className="absolute inset-0 bg-[#3d537b]/55" />
-        </div>
-
-        <div className="relative z-10 w-full max-w-5xl mx-auto px-6 sm:px-10 lg:px-14 py-16 text-left">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-sans font-semibold text-white tracking-tight">
-            Portfolio &amp; Live Systems
-          </h2>
-          <div className="w-full max-w-2xl h-[1px] bg-white/80 my-5" />
-          <p className="text-white/95 text-xs sm:text-sm tracking-[0.16em] font-mono leading-relaxed max-w-2xl uppercase">
-            TRUISPAY.CO · OMNIXMARKET.ONLINE · GLOBAL SENTINEL GROUP — ENGINEERED DIGITAL PLATFORMS BUILT FOR REAL BUSINESS USE.
-          </p>
-        </div>
-      </section>
-
-      {/* 6. LATEST ARTICLES (Slate-Cyan Wash) */}
+      {/* 4. LATEST ARTICLES (Slate-Cyan Wash) */}
       <section
         onClick={() => onNavigate('blog')}
         className="relative min-h-[40vh] flex flex-col justify-center items-start bg-[#3b6e82] hover:brightness-105 transition-all cursor-pointer overflow-hidden"
@@ -261,7 +217,7 @@ export default function Home({ onNavigate }: HomeProps) {
           </h2>
           <div className="w-48 h-[1px] bg-white/80 my-5" />
           <p className="text-white/95 text-xs sm:text-sm tracking-[0.18em] font-mono uppercase">
-            HELLO@UDOCHUKWU.COM.NG · +234 705 219 9651
+            PROJECT INQUIRIES · HARDWARE SUPPORT · DIRECT CONSULTATION DESK →
           </p>
         </div>
       </section>

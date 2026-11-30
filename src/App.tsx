@@ -3,8 +3,6 @@ import { PageView, ContactPreFill } from './types';
 import Layout from './components/Layout';
 import Home from './components/Home';
 import About from './components/About';
-import Portfolio from './components/Portfolio';
-import Services from './components/Services';
 import FreeAudit from './components/FreeAudit';
 import Insights from './components/Insights';
 import Resources from './components/Resources';
@@ -31,9 +29,6 @@ function TrackerInitializer({ activePage }: { activePage: string }) {
 const VALID_PAGES: PageView[] = [
   'home',
   'about',
-  'portfolio',
-  'services',
-  'industries',
   'testimonials',
   'audit',
   'blog',
@@ -41,7 +36,7 @@ const VALID_PAGES: PageView[] = [
   'learn',
   'faq',
   'contact',
-  'dashboard',
+  'admin',
   'calculator',
   'buyfromudochukwu',
 ];
@@ -92,9 +87,6 @@ export default function App() {
           {activePage === 'home' && <Home onNavigate={handlePageNavigation} />}
           {activePage === 'calculator' && <RevenueCalculatorPage onNavigate={handlePageNavigation} />}
           {activePage === 'about' && <About onNavigate={handlePageNavigation} />}
-          {activePage === 'portfolio' && <Portfolio onNavigate={handlePageNavigation} />}
-          {activePage === 'services' && <Services onNavigate={handlePageNavigation} />}
-          {activePage === 'industries' && <Services onNavigate={handlePageNavigation} />}
           {activePage === 'testimonials' && <Testimonials onNavigate={handlePageNavigation} />}
           {activePage === 'audit' && <FreeAudit onNavigate={handlePageNavigation} />}
           {activePage === 'blog' && <Insights onNavigate={handlePageNavigation} />}
@@ -103,7 +95,7 @@ export default function App() {
           {activePage === 'faq' && <FAQs onNavigate={handlePageNavigation} />}
           {activePage === 'contact' && <Contact preFill={contactPreFill} />}
           {activePage === 'buyfromudochukwu' && <Buyfromudochukwu />}
-          {activePage === 'dashboard' && <ClientDashboard />}
+          {activePage === 'admin' && <ClientDashboard />}
         </Layout>
       </CurrencyProvider>
     </SettingsProvider>

@@ -5,214 +5,54 @@
     "country": "Nigeria",
     "device": "Mobile",
     "screenSize": "384x854",
-    "path": "/buyfromudochukwu",
-    "title": "Buyfromudochukwu — Curated Multi-Category Marketplace",
-    "lastPing": 1795225921578,
-    "joinedAt": 1795224691627,
-    "durationSeconds": 1230,
+    "path": "/contact",
+    "title": "Contact & Inquiries | Udochukwu",
+    "lastPing": 1796046771885,
+    "joinedAt": 1796046753054,
+    "durationSeconds": 19,
     "actions": [
       {
-        "timestamp": "01:33:44",
+        "timestamp": "13:52:33",
+        "action": "Clicked: \"Open navigation menu\""
+      },
+      {
+        "timestamp": "13:52:37",
         "action": "Still active - exploring page"
       },
       {
-        "timestamp": "01:33:53",
-        "action": "Scrolled to bottom footer section"
-      },
-      {
-        "timestamp": "01:33:53",
-        "action": "Viewed Product Page: Hybrid Solar Inverter Backup Unit"
-      },
-      {
-        "timestamp": "01:34:00",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:34:08",
+        "timestamp": "13:52:38",
         "action": "Arrived on HOME"
       },
       {
-        "timestamp": "01:34:37",
-        "action": "Still active - exploring page"
+        "timestamp": "13:52:38",
+        "action": "Clicked: \"HOME\""
       },
       {
-        "timestamp": "01:34:46",
-        "action": "Scrolled 25% down the page"
-      },
-      {
-        "timestamp": "01:34:46",
-        "action": "Deep reading - Scrolled 75% down"
-      },
-      {
-        "timestamp": "01:34:47",
+        "timestamp": "13:52:41",
         "action": "Scrolled to bottom footer section"
       },
       {
-        "timestamp": "01:34:58",
-        "action": "Still active - exploring page"
+        "timestamp": "13:52:41",
+        "action": "Arrived on CONTACT"
       },
       {
-        "timestamp": "01:34:59",
-        "action": "Deep reading - Scrolled 75% down"
-      },
-      {
-        "timestamp": "01:35:02",
-        "action": "Scrolled to bottom footer section"
-      },
-      {
-        "timestamp": "01:35:02",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:35:10",
-        "action": "Arrived on PORTFOLIO"
-      },
-      {
-        "timestamp": "01:35:10",
-        "action": "Clicked: \"PORTFOLIO & SYSTEMS\""
-      },
-      {
-        "timestamp": "01:49:54",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:49:54",
-        "action": "Scrolled to bottom footer section"
-      },
-      {
-        "timestamp": "01:49:56",
-        "action": "Scrolled 25% down the page"
-      },
-      {
-        "timestamp": "01:49:59",
-        "action": "Added \"Aetheris Studio ANC Wireless Headphones\" (x1) to Bag"
-      },
-      {
-        "timestamp": "01:49:59",
-        "action": "Clicked: \"Buy\""
-      },
-      {
-        "timestamp": "01:50:02",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:50:02",
-        "action": "Clicked: \"BUTTON\""
-      },
-      {
-        "timestamp": "01:50:04",
-        "action": "Clicked: \"Browse Products\""
-      },
-      {
-        "timestamp": "01:50:05",
-        "action": "Viewed Product Page: Aetheris Studio ANC Wireless Headphones"
-      },
-      {
-        "timestamp": "01:50:08",
-        "action": "Scrolled to bottom footer section"
-      },
-      {
-        "timestamp": "01:50:10",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:50:12",
+        "timestamp": "13:52:43",
         "action": "Scrolled 50% down the page"
       },
       {
-        "timestamp": "01:50:16",
-        "action": "Deep reading - Scrolled 75% down"
-      },
-      {
-        "timestamp": "01:50:18",
+        "timestamp": "13:52:49",
         "action": "Still active - exploring page"
       },
       {
-        "timestamp": "01:50:18",
+        "timestamp": "13:52:49",
         "action": "Scrolled 50% down the page"
       },
       {
-        "timestamp": "01:50:18",
-        "action": "Clicked: \"Verify FB Preview ↗\""
-      },
-      {
-        "timestamp": "01:50:26",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:50:26",
-        "action": "Clicked: \"Verify FB Preview ↗\""
-      },
-      {
-        "timestamp": "01:50:31",
-        "action": "Deep reading - Scrolled 75% down"
-      },
-      {
-        "timestamp": "01:50:34",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:50:35",
+        "timestamp": "13:52:51",
         "action": "Scrolled to bottom footer section"
-      },
-      {
-        "timestamp": "01:50:37",
-        "action": "Scrolled 25% down the page"
-      },
-      {
-        "timestamp": "01:50:42",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:50:49",
-        "action": "Deep reading - Scrolled 75% down"
-      },
-      {
-        "timestamp": "01:50:50",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:50:51",
-        "action": "Scrolled 25% down the page"
-      },
-      {
-        "timestamp": "01:50:58",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:51:02",
-        "action": "Scrolled 50% down the page"
-      },
-      {
-        "timestamp": "01:51:06",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:51:23",
-        "action": "Scrolled to bottom footer section"
-      },
-      {
-        "timestamp": "01:51:30",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:51:39",
-        "action": "Scrolled 25% down the page"
-      },
-      {
-        "timestamp": "01:51:43",
-        "action": "Deep reading - Scrolled 75% down"
-      },
-      {
-        "timestamp": "01:51:46",
-        "action": "Still active - exploring page"
-      },
-      {
-        "timestamp": "01:52:01",
-        "action": "Scrolled 25% down the page"
       }
     ],
-    "scrollPercent": 33,
+    "scrollPercent": 100,
     "geo": {
       "ip": "102.90.125.175",
       "country": "Nigeria",
@@ -225,7 +65,7 @@
       "postal": "100001"
     },
     "system": {
-      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
       "language": "en-GB",
       "referrer": "https://aistudio.google.com/",
       "browser": "Chrome",
